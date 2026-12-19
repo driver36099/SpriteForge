@@ -1,0 +1,74 @@
+PASS  Numerical fourth component
+PASS  Missing components normalize to zero
+PASS  Stable releases only
+PASS  Stable release history, numeric order and duplicate tags
+PASS  Release pagination follows unfiltered GitHub page size
+PASS  Notes preserve headings and nested lists
+PASS  Preview uses the first change and keeps issue numbers
+PASS  Missing release body
+PASS  Markdown images and HTML stay inert
+PASS  Readable references and identifiers
+PASS  Offline release cache and ETag
+PASS  Unsafe tags never reach release links
+PASS  Damaged notes cache ignored
+PASS  Notes page range
+PASS  Probe workers respect job limits
+PASS  Only independent C function calls in reviewed scripts
+PASS  Unknown libarchive uses standard CMake checks
+PASS  Existing profiles enable CMake optimization by default
+PASS  Rejected tag main
+PASS  Rejected tag v1.4-alpha
+PASS  Rejected tag v1.4-beta3
+PASS  Rejected tag 1.4.0-rc.1
+PASS  Rejected tag v1.3.1-dev
+PASS  Rejected tag 1.2.3.4.5
+PASS  Rejected tag v1.0/../file
+PASS  Path validation ../bad
+PASS  Path validation nested/../../bad
+PASS  Path validation C:/foreign
+PASS  Path validation file:stream
+PASS  Path validation CON
+PASS  Path validation dir/LPT1.txt
+PASS  Path validation dir/foo. 
+PASS  Path validation /rooted
+PASS  Path validation \\srv\dir
+PASS  Path validation .\data
+PASS  Path validation dir\\item
+PASS  Drive root and default path
+PASS  Spaces and accents
+PASS  Prefix collision
+PASS  Build destination protected
+PASS  Drive root denied
+PASS  Unreviewed Skia rejected
+PASS  Origin validation http://github.com/x
+PASS  Origin validation https://github.com.example.com
+PASS  Origin validation https://github.com:9090
+PASS  Origin validation https://github.com@other.org
+PASS  Release asset host
+PASS  Ninja status parser
+PASS  Weighted progress
+PASS  Job limits
+PASS  ZIP traversal
+PASS  ZIP symbolic link
+PASS  Valid ZIP
+PASS  Non-empty extraction blocked
+PASS  Extraction cancellation
+PASS  Verified cache
+PASS  Corrupt cache excluded
+PASS  Corrupt ZIP
+PASS  Unmanaged folder protected
+PASS  Private cleanup
+PASS  Standard CMake mode persists
+PASS  Settings persistence
+PASS  Corrupt settings archived
+PASS  Local Steam library parsing
+PASS  External installation guard
+PASS  Owner marker mismatch
+PASS  Crash recovery restores original bytes and record
+PASS  Crash recovery keeps untracked files
+PASS  Uninstall skips modified and personal files
+PASS  Authentic update signature
+PASS  Signature binds release tag
+PASS  Tampered payload rejected
+PASS  Running child process cancelled
+73 checks passed.
