@@ -1,10 +1,10 @@
 # SpriteForge 1.1.0
 
-[![Download SpriteForge](https://img.shields.io/badge/Download-SpriteForge.exe-orange?style=for-the-badge&logo=github)](https://github.com/TON-PSEUDO/SpriteForge/releases/latest/download/SpriteForge.exe)
+[![Download SpriteForge](https://img.shields.io/badge/Download-SpriteForge.exe-orange?style=for-the-badge&logo=github)](https://github.com/driver36099/SpriteForge/releases/latest/download/SpriteForge.exe)
 
 SpriteForge est un lanceur indépendant Windows x64, écrit en C# avec .NET 10 et WPF. Son interface est en anglais. Il télécharge les sources d’une version stable d’Aseprite et les compile sur votre ordinateur pour votre usage personnel.
 
-**Lancer SpriteForge** — Double-cliquez sur [dist/SpriteForge.exe](dist/SpriteForge.exe). Ce fichier se suffit à lui-même. Vous pouvez le déplacer dans le dossier de votre choix. Le premier lancement extrait les bibliothèques .NET dans le cache Windows de l’utilisateur. Le SDK et Visual Studio ne sont pas requis pour ouvrir le lanceur. Cette version ne porte pas de signature Authenticode d’éditeur.
+**Lancer SpriteForge** — Double-cliquez sur [dist/SpriteForge.exe](https://github.com/driver36099/SpriteForge/releases/latest/download/SpriteForge.exe). Ce fichier se suffit à lui-même. Vous pouvez le déplacer dans le dossier de votre choix. Le premier lancement extrait les bibliothèques .NET dans le cache Windows de l’utilisateur. Le SDK et Visual Studio ne sont pas requis pour ouvrir le lanceur. Cette version ne porte pas de signature Authenticode d’éditeur.
 
 **Licence** — Avant toute compilation, consultez le [contrat d’Aseprite](https://github.com/aseprite/aseprite/blob/main/EULA.txt), en particulier les sections 2(b) et 2(g). Conservez votre compilation pour votre usage personnel. Ne distribuez ni le résultat ni les sauvegardes. SpriteForge n’est pas affilié à Igara Studio. Le lanceur n’inclut aucun exécutable ni aucune ressource graphique d’Aseprite.
 
