@@ -1,100 +1,160 @@
-# SpriteForge 1.1.0
+<h1 align="center">
+  <img src="src/SpriteForge/Assets/Icons/logo.png" width="32" height="32" alt=""> SpriteForge
+</h1>
 
-[![Download SpriteForge](https://img.shields.io/badge/Download-SpriteForge.exe-orange?style=for-the-badge&logo=github)](https://github.com/driver36099/SpriteForge/releases/latest/download/SpriteForge.exe)
+<p align="center">
+  <strong>Installez, mettez à jour et lancez Aseprite sous Windows.</strong><br>
+  SpriteForge compile les sources officielles sur votre PC, sans commande à saisir.
+</p>
 
-SpriteForge est un lanceur indépendant Windows x64, écrit en C# avec .NET 10 et WPF. Son interface est en anglais. Il télécharge les sources d’une version stable d’Aseprite et les compile sur votre ordinateur pour votre usage personnel.
+<p align="center">
+  <a href="https://github.com/driver36099/SpriteForge/releases/latest/download/SpriteForge.exe"><img src="https://img.shields.io/badge/T%C3%A9l%C3%A9charger-SpriteForge.exe-FFA84B?style=for-the-badge&amp;logo=github&amp;logoColor=white&amp;labelColor=302B46" alt="Télécharger SpriteForge.exe pour Windows x64"></a>
+</p>
 
-**Lancer SpriteForge** — Double-cliquez sur [SpriteForge.exe](https://github.com/driver36099/SpriteForge/releases/latest/download/SpriteForge.exe). Ce fichier se suffit à lui-même. Vous pouvez le déplacer dans le dossier de votre choix. Le premier lancement extrait les bibliothèques .NET dans le cache Windows de l’utilisateur. Le SDK et Visual Studio ne sont pas requis pour ouvrir le lanceur. Cette version ne porte pas de signature Authenticode d’éditeur.
+<p align="center">
+  Windows x64 · Interface en anglais · <a href="https://github.com/driver36099/SpriteForge/releases/latest">Dernière version</a>
+</p>
 
-**Licence** — Avant toute compilation, consultez le [contrat d’Aseprite](https://github.com/aseprite/aseprite/blob/main/EULA.txt), en particulier les sections 2(b) et 2(g). Conservez votre compilation pour votre usage personnel. Ne distribuez ni le résultat ni les sauvegardes. SpriteForge n’est pas affilié à Igara Studio. Le lanceur n’inclut aucun exécutable ni aucune ressource graphique d’Aseprite.
+## <img src="src/SpriteForge/Assets/Icons/cube.png" width="16" alt=""> Premier lancement
 
-## Première utilisation
+1. Téléchargez **[SpriteForge.exe](https://github.com/driver36099/SpriteForge/releases/latest/download/SpriteForge.exe)** et ouvrez-le.
+2. Cliquez sur **Install Aseprite**. Vérifiez le dossier et lisez la licence avec **Read EULA**. Si vous l’acceptez, cliquez sur **Build Aseprite**.
+3. Quand la compilation est terminée, cliquez sur **Launch Aseprite**. Vous pourrez ensuite dessiner hors ligne.
 
-1. Si une copie d’Aseprite existe, utilisez **Launch Aseprite**. Le lanceur cherche dans le dossier mémorisé, le dossier par défaut, les emplacements Windows courants et les bibliothèques Steam locales. **Locate Existing Installation** permet de choisir un dossier ou directement le fichier aseprite.exe. Le programme contrôle ses informations de version Windows et son dossier de données. Une installation externe est en lecture seule. **Forget installation** oublie le chemin.
-2. Pour une compilation locale, choisissez éventuellement **Change Install Location** et sélectionnez un dossier vide sur un disque local accessible en écriture. Le choix initial est %LOCALAPPDATA%\SpriteForge\Aseprite.
-3. Cliquez sur **Install Aseprite**. Lisez le récapitulatif, les licences et les estimations d’espace. **Read EULA** ouvre le contrat de la version sélectionnée. **Build Aseprite** confirme le téléchargement, la préparation des dépendances et la compilation. Répondez aux éventuelles fenêtres Microsoft et Windows.
-4. Laissez le PC travailler. **Show Logs** affiche le journal. Le pourcentage repose sur des étapes pondérées, les octets reçus, les tâches Ninja et les fichiers copiés. L’estimation porte sur l’étape mesurable. CMake affiche ses vrais contrôles sans inventer un décompte. **Cancel** demande l’arrêt de la compilation. Si le programme d’installation Microsoft est actif, utilisez sa propre commande d’annulation. Le lanceur attend sa fin pour protéger les composants partagés.
-5. Le lanceur contrôle le produit compilé puis l’installation finale. Cliquez sur **Launch Aseprite**. Le lanceur attend une fenêtre réactive avant de se fermer. Hors ligne, une copie déjà installée reste accessible. Aseprite n’est jamais ouvert automatiquement au démarrage du lanceur.
+> **Vous avez déjà Aseprite, sur Steam ou ailleurs ?** Ouvrez SpriteForge et cliquez directement sur **Launch Aseprite**. Si votre copie n’apparaît pas, choisissez **Locate Existing Installation** et sélectionnez `aseprite.exe`.
 
-## Configuration et stockage
+La première compilation prend plusieurs minutes et nécessite Internet. Prévoyez **12 Gio pour compiler et 1 Gio pour installer**, en plus des téléchargements et des éventuels outils Microsoft (jusqu’à 10 Gio).
 
-**Settings → General** permet de changer de dossier, de l’ouvrir, de créer les raccourcis du Bureau et du menu Démarrer, de désactiver les animations et de rechercher les mises à jour. Pour déplacer une installation gérée, choisissez un dossier vide. Seuls les fichiers gérés sont déplacés. Vos autres fichiers restent à leur emplacement initial.
+## <img src="src/SpriteForge/Assets/Icons/notes.png" width="16" alt=""> Pendant la compilation
 
-**Build** propose Eco, Balanced et Performance. Les profils sélectionnent environ un tiers, deux tiers ou la totalité des processeurs logiques, dans la limite de la mémoire disponible. Une valeur manuelle reste plafonnée par le matériel. Laissez **Keep build files for offline repair** activé si vous souhaitez réutiliser les sorties de compilation. Cette option consomme plusieurs gigaoctets et est désactivée initialement. **Use a portable copy of CMake** permet de demander une copie officielle locale de CMake si l’outil système rencontre une difficulté.
+Ouvrez **What's New** pour lire les nouveautés et les correctifs de chaque version. L’étape en cours et le pourcentage restent visibles. **Back to progress** vous ramène au suivi détaillé.
 
-**Settings → Build → Optimize CMake checks** est activé par défaut, y compris pour un profil créé avec la version 1.0.0. Les essais temporaires de CMake utilisent [la configuration Release](https://cmake.org/cmake/help/latest/variable/CMAKE_TRY_COMPILE_CONFIGURATION.html). La compilation d’Aseprite conserve RelWithDebInfo. Si les scripts de libarchive correspondent à la révision vérifiée, jusqu’à deux processus CMake supplémentaires testent les fonctions C dans des dossiers séparés en respectant le plafond de tâches. Seuls les résultats déjà terminés de cette compilation sont repris. Pour revenir à la procédure classique, désactivez cette case avant la prochaine compilation.
+<p align="center">
+  <a href="docs/captures/1.1.0/configuring.png"><img src="docs/captures/1.1.0/configuring.png" width="48%" alt="Les étapes de compilation et le bouton What's New dans SpriteForge"></a>
+  <a href="docs/captures/1.1.0/releases-progress.png"><img src="docs/captures/1.1.0/releases-progress.png" width="48%" alt="Les correctifs d’Aseprite et la progression de CMake affichés ensemble"></a>
+</p>
 
-**Storage** calcule les tailles et propose de libérer le cache, les dossiers de compilation privés ou la version précédente. Une confirmation indique le volume récupérable. Vider les téléchargements ne désinstalle aucun composant partagé.
+## <img src="src/SpriteForge/Assets/Icons/settings.png" width="16" alt=""> Au quotidien
 
-**Maintenance** propose la vérification des empreintes, la réparation, la restauration, la localisation, la désinstallation et l’export des journaux. Réparer réutilise une compilation conservée si son inventaire correspond, sinon le programme propose une nouvelle compilation du même tag stable. L’export ZIP peut contenir des chemins personnels. Relisez-le avant de le transmettre. Aucun journal n’est envoyé automatiquement.
-
-**About** présente les versions, les licences et les liens officiels. Les mises à jour du lanceur sont désactivées en l’absence de dépôt et de clé publique de production. Les [instructions de publication](docs/PUBLICATION.md) décrivent leur activation.
-
-Les données sont stockées dans **%LOCALAPPDATA%\SpriteForge**.
-
-| Emplacement | Rôle |
+| Vous souhaitez… | Dans SpriteForge |
 | --- | --- |
-| Aseprite | Installation par défaut, déplaçable |
-| Cache | Archives identifiées par SHA-256, chemin configurable |
-| Build | Arbres de compilation privés et sorties conservées |
-| Tools | Outils portables |
-| Backups | Dernière copie de retour arrière et préférences sauvegardées |
-| Logs | Journaux rotatifs, jusqu’à 12 fichiers d’environ 8 Mio |
-| Temp | Vérifications, installateurs et mises à jour temporaires |
-| settings.json | Options et reprise de compilation |
-| installation.json | Version, tag, type, chemin, date, dépendances, inventaire et SHA-256 |
-| shortcuts.json | Empreintes des raccourcis gérés |
-| latest.json | Métadonnées de la dernière réponse stable avec ETag |
-| notes-1.json, notes-2.json… | Notes de version consultées, dates et ETag par page |
-| transaction.json | Journal temporaire de remplacement et de récupération |
+| Reporter une mise à jour | **Launch Current Version** ouvre la version installée. **Remind Me Later** reporte le rappel de 24 h. |
+| Installer une mise à jour | Fermez Aseprite et choisissez **Update Now**. SpriteForge vérifie la nouvelle compilation avant de remplacer les fichiers. |
+| Revenir à la version précédente | **Settings → Maintenance → Restore previous version** si la sauvegarde est disponible. |
+| Vérifier ou réparer des fichiers | **Settings → Maintenance → Verify installation**, puis **Repair installation** si nécessaire. |
+| Libérer de l’espace | **Settings → Storage** affiche la taille des téléchargements, des fichiers de compilation et de la sauvegarde avant suppression. |
+| Déplacer Aseprite | Dans **Settings → General → Change installation directory**, choisissez un dossier local vide. Les projets personnels restent à leur emplacement. |
 
-## Mises à jour et reprise
+Ces opérations de maintenance concernent les copies compilées par SpriteForge. Pour une copie Steam ou externe, faites les mises à jour depuis son fournisseur. **Forget installation** oublie simplement son chemin.
 
-À chaque ouverture, SpriteForge consulte les [publications GitHub officielles](https://github.com/aseprite/aseprite/releases) en arrière-plan. Les brouillons et les préversions sont ignorés. **Update Now** lance une nouvelle compilation, **Launch Current Version** ouvre la version installée et **Remind Me Later** reporte la proposition de 24 heures. **What’s New** permet de relire les notes et de retrouver la proposition.
+## <img src="src/SpriteForge/Assets/Icons/advanced.png" width="16" alt=""> Pour aller plus loin
 
-Quand une nouvelle version est détectée, SpriteForge affiche un extrait sur l’accueil et charge les notes des versions stables en arrière-plan depuis [l’API des publications GitHub](https://docs.github.com/en/rest/releases/releases#list-releases). Le récapitulatif de mise à jour reprend les premières modifications. Pendant la compilation, **What's New** garde l’étape et le pourcentage visibles. **Back to progress** ou Échap ramène au suivi détaillé. Après la mise à jour, les notes de la version installée s’ouvrent avec le bouton **Launch Aseprite**.
+<details>
+<summary><strong>Régler la vitesse de compilation et la consommation de mémoire</strong></summary>
 
-Cliquez sur une version dans la liste pour lire ses notes dans l’ordre choisi par les auteurs. **Older releases** charge la page suivante. Chaque page contient jusqu’à 30 publications avant filtrage. **View on GitHub** ouvre la publication correspondante dans votre navigateur. Les notes déjà enregistrées restent disponibles hors ligne. Une erreur de récupération des notes n’interrompt ni la compilation ni le lancement d’Aseprite.
+Dans [Settings → Build](docs/captures/1.1.0/settings-1.png), le profil **Balanced** est sélectionné par défaut. Choisissez **Eco** pour continuer à travailler ou **Performance** pour utiliser davantage de cœurs. Le nombre de tâches simultanées reste limité par les processeurs logiques et la mémoire disponible, même en mode manuel.
 
-Fermez Aseprite avant le remplacement. Une nouvelle compilation est effectuée dans un dossier séparé. Le programme vérifie la version et les ressources, sauvegarde les fichiers existants, remplace les fichiers gérés et contrôle les empreintes après écriture. Les fichiers personnels non répertoriés restent en place. Une modification locale d’un fichier géré est préservée avec un suffixe .user- suivi d’un identifiant si son remplacement est nécessaire. Le profil de travail d’Aseprite, notamment ses scripts et extensions utilisateur, n’est pas supprimé.
+**Optimize CMake checks** est activé par défaut. Sur la révision vérifiée de libarchive, jusqu’à deux processus auxiliaires exécutent les tests de fonctions C en parallèle. CMake reprend uniquement les résultats déjà obtenus pendant cette compilation.
 
-En cas d’erreur pendant le remplacement, SpriteForge restaure la copie précédente. S’il est interrompu brutalement, la récupération est tentée à la réouverture. Si le programme d’installation Microsoft exige un redémarrage, la reprise vérifie les composants et réutilise les archives valides. Une compilation interrompue peut repartir de la configuration. Les projets et les outils de développement partagés ne sont jamais visés par la désinstallation.
+| Configuration de CMake sur le PC de test | Temps |
+| --- | ---: |
+| Standard | 205,2 s |
+| Optimisée | 125,8 s |
 
-## Matrice technique vérifiée
+Le gain mesuré de **79,4 secondes** concerne l’étape CMake. Les 325 résultats de détection et les sept en-têtes générés étaient identiques. La durée totale dépend aussi des téléchargements et de la compilation Ninja. [Protocole et résultats](docs/TESTS.md)
 
-- Windows 11 x64 avec MSVC v143 x64, Visual Studio 2022 Build Tools et SDK Windows 10.0.26100.0. Le lanceur cible aussi Windows 10 x64, sous réserve de compatibilité des composants. La compilation sur ce système n’a pas été testée.
-- [Aseprite 1.3.18.7](https://github.com/aseprite/aseprite/releases/tag/v1.3.18.7) et [instructions du tag](https://github.com/aseprite/aseprite/blob/v1.3.18.7/INSTALL.md). La version précédente 1.3.18.6 a également été compilée. Le suffixe local -dev vient du fichier src/ver/CMakeLists.txt de l’archive officielle.
-- L’archive officielle Aseprite-v…-Source.zip fournit les sous-modules. SpriteForge ne compile ni la branche main ni l’archive générique du dépôt. Git n’est pas nécessaire à ce parcours. Les sources utilisent le runtime C++ statique.
-- Pour chaque tag, le lanceur vérifie les instructions Windows et le commit de laf, lit misc/skia-tag.txt puis contrôle à nouveau le fichier extrait. La procédure prise en charge utilise [Skia m124-08a5439a6b](https://github.com/aseprite/skia/releases/tag/m124-08a5439a6b) Windows Release x64. Le paquet historique ne porte pas d’empreinte dans l’API. SpriteForge épingle l’empreinte de l’archive officielle vérifiée. Un changement de procédure ou une autre branche exige une révision du lanceur.
-- Détection par vswhere, contrôle des fichiers du SDK, CMake 3.20 ou plus récent et Ninja 1.10 ou plus récent. Si nécessaire, téléchargement officiel de [CMake](https://github.com/Kitware/CMake/releases), de [Ninja](https://github.com/ninja-build/ninja/releases) et de [Microsoft Build Tools](https://visualstudio.microsoft.com/downloads/). Les archives portables doivent fournir un digest. L’installateur Microsoft doit réussir WinVerifyTrust et le contrôle de l’éditeur. Seul cet installateur demande une élévation.
-- Prévoir environ 12 Gio sur le volume de compilation et 1 Gio pour la destination, auxquels s’ajoutent les téléchargements et jusqu’à 10 Gio estimés pour les outils Microsoft s’ils manquent. La vérification additionne les besoins d’un même lecteur.
-- Génération x64 dans un environnement local VsDevCmd avec CMake, Ninja, RelWithDebInfo et LAF_BACKEND=skia. Les paramètres et le PATH du système ne sont pas modifiés par le lanceur.
+</details>
 
-## Dépannage
+<details>
+<summary><strong>Comprendre les mises à jour, les sauvegardes et la reprise</strong></summary>
 
-| Symptôme | Action conseillée |
+- Au démarrage, SpriteForge vérifie les [versions stables d’Aseprite](https://github.com/aseprite/aseprite/releases) en arrière-plan. Si une mise à jour est disponible, un extrait des nouveautés apparaît sur l’accueil. Les notes complètes s’ouvrent après la mise à jour.
+- Dans **What's New**, sélectionnez une version pour lire ses notes. **Older releases** charge les versions plus anciennes et **View on GitHub** ouvre la publication originale. Les notes consultées restent disponibles hors ligne. Une erreur de téléchargement des notes ne bloque pas la compilation.
+- Une mise à jour se prépare dans un dossier séparé. SpriteForge sauvegarde la version précédente, vérifie les fichiers après copie et tente une restauration en cas d’échec. Les fichiers personnels restent à leur place. Si un fichier géré a été modifié localement, SpriteForge en conserve une copie avec le suffixe `.user-` suivi d’un identifiant.
+- **Cancel** arrête la compilation. Si l’installateur Microsoft est ouvert, utilisez son propre bouton d’annulation. Après un redémarrage demandé par Windows, rouvrez SpriteForge pour reprendre. Les archives valides sont réutilisées, mais la compilation peut recommencer.
+- **Keep build files for offline repair** conserve les fichiers nécessaires à une réparation locale. Cette option est désactivée par défaut et peut occuper plusieurs gigaoctets.
+- Pour mettre à jour **SpriteForge lui-même**, téléchargez le nouvel exécutable depuis les [Releases](https://github.com/driver36099/SpriteForge/releases). La version 1.1.0 est livrée sans signature Authenticode et la mise à jour automatique du lanceur est désactivée.
+
+</details>
+
+<details>
+<summary><strong>Résoudre un problème d’installation</strong></summary>
+
+| Symptôme | Solution |
 | --- | --- |
-| GitHub unavailable | Lire l’heure de reprise dans Show Details. Attendre la fin de la limitation avant de relancer la vérification. |
-| CMake s’interrompt ou reste silencieux | Vérifier le SDK 26100 et MSVC v143. Désactiver Optimize CMake checks pour réessayer la configuration standard, puis essayer le CMake portable. Dix minutes sans aucune sortie interrompent la configuration. |
-| Ninja manque de mémoire | Choisir Eco ou diminuer le nombre de tâches. |
-| Dossier refusé | Choisir un dossier local vide et accessible en écriture, sans lien symbolique ni jonction. |
-| Archive invalide | Consulter les journaux puis relancer le téléchargement depuis la source officielle. |
-| Fichier verrouillé | Fermer Aseprite et réessayer après avoir sauvegardé le travail. |
-| Version inconnue | Consulter les instructions du tag et mettre à niveau SpriteForge quand une procédure compatible est disponible. |
+| La progression reste à 25 % | Ouvrez **Show Logs**. Si les tests CMake défilent, la configuration avance. Dix minutes sans sortie interrompent cette étape. |
+| CMake échoue | Vérifiez MSVC et le SDK Windows 26100. Dans **Settings → Build**, désactivez **Optimize CMake checks** pour réessayer la configuration standard, puis essayez **Use a portable copy of CMake**. |
+| Ninja manque de mémoire | Choisissez **Eco** ou réduisez **Maximum parallel compilation jobs**. |
+| GitHub est indisponible | En cas de limitation, consultez l’heure de reprise dans **Show Details**. Une copie déjà installée reste accessible. |
+| Une archive est invalide | Dans **Settings → Storage**, videz le cache des téléchargements, puis réessayez. |
+| Le dossier est refusé | Avec **Change Install Location**, choisissez un dossier local vide, accessible en écriture et sans lien symbolique ni jonction. |
+| Un fichier est verrouillé | Enregistrez votre travail, fermez Aseprite et relancez l’opération. |
+| La procédure de compilation a changé | Vérifiez les [instructions officielles](https://github.com/aseprite/aseprite/blob/main/INSTALL.md) et cherchez une version compatible de SpriteForge. |
 
-## Construire, tester et publier
+Pour diagnostiquer une erreur, ouvrez **Settings → Maintenance → Export diagnostic logs**. Les journaux peuvent contenir des chemins personnels. Relisez-les avant de les partager. SpriteForge ne les envoie pas automatiquement.
 
-Le projet comprend une solution Visual Studio, un cœur .NET séparé, l’interface WPF, deux programmes de validation, le générateur graphique et un outil de signature facultatif. Il n’utilise aucun navigateur embarqué, serveur, service, compte ou système de télémétrie.
+</details>
 
-Sur Windows avec le SDK .NET 10 x64, exécuter depuis ce dossier dans PowerShell les commandes suivantes.
+<details>
+<summary><strong>Retrouver les fichiers sur le disque</strong></summary>
 
-~~~powershell
+Ouvrez `%LOCALAPPDATA%\SpriteForge` dans l’Explorateur Windows.
+
+| Emplacement | Contenu |
+| --- | --- |
+| `Aseprite\` | Installation par défaut, modifiable via **Change Install Location** |
+| `Cache\` · `Tools\` | Archives vérifiées par SHA-256 et outils portables |
+| `Build\` · `Temp\` | Compilations locales et fichiers temporaires |
+| `Backups\` | Copie précédente et préférences sauvegardées |
+| `Logs\` | Journaux locaux, jusqu’à 12 fichiers d’environ 8 Mio |
+| `settings.json` · `shortcuts.json` | Préférences, reprise et raccourcis gérés |
+| `installation.json` · `transaction.json` | Version, dépendances, inventaire, empreintes et récupération |
+| `latest.json` · `notes-*.json` | Dernière version stable connue et historique des notes |
+
+**Uninstall Aseprite** retire les fichiers gérés et les raccourcis créés par SpriteForge. Les outils de développement partagés et les projets personnels sont conservés.
+
+</details>
+
+<details>
+<summary><strong>Examiner la chaîne de compilation d’Aseprite</strong></summary>
+
+La configuration testée utilise Windows 11 x64. Windows 10 x64 reste à valider. Pour chaque version, SpriteForge contrôle les instructions Windows du tag et la révision de `laf` avant de sélectionner Skia.
+
+| Composant | Configuration vérifiée |
+| --- | --- |
+| Sources | Archive officielle `Aseprite-v…-Source.zip` avec sous-modules, [version 1.3.18.7](https://github.com/aseprite/aseprite/releases/tag/v1.3.18.7) |
+| Compilateur | Visual Studio 2022 Build Tools, MSVC v143 x64 et SDK Windows 10.0.26100.0 |
+| Outils | CMake ≥ 3.20 et Ninja ≥ 1.10 |
+| Rendu | [Skia m124-08a5439a6b](https://github.com/aseprite/skia/releases/tag/m124-08a5439a6b) pour Windows x64 |
+| Options | `RelWithDebInfo`, `LAF_BACKEND=skia`, runtime C++ statique |
+
+L’archive contient les sous-modules nécessaires. Vous pouvez donc compiler sans installer Git. SpriteForge détecte les outils Visual Studio avec `vswhere`, vérifie les fichiers du SDK et propose les outils manquants. Seul l’installateur Microsoft demande des droits d’administrateur.
+
+Le lanceur vérifie la version de Skia dans `laf/misc/skia-tag.txt` après extraction. Il prépare un environnement de compilation x64 avec `VsDevCmd`, sans modifier le `PATH` du système. Les tests temporaires optimisés utilisent la configuration Release de CMake. Le programme final garde les [options du tag officiel](https://github.com/aseprite/aseprite/blob/v1.3.18.7/INSTALL.md).
+
+</details>
+
+<details>
+<summary><strong>Compiler et tester SpriteForge depuis les sources</strong></summary>
+
+Le lanceur utilise **C#, WPF et .NET 10**. L’exécutable distribué inclut déjà .NET. Pour modifier le lanceur, installez le SDK .NET 10 x64 sous Windows et ouvrez PowerShell à la racine du dépôt.
+
+```powershell
 .\build.ps1
+```
+
+Le script compile [la solution](SpriteForge.sln) et exécute les tests hors ligne. Pour générer l’exécutable autonome `dist\SpriteForge.exe`, utilisez la commande suivante. Elle relance également les tests.
+
+```powershell
 .\publish.ps1
-~~~
+```
 
-Le premier script compile la solution et exécute la suite de contrôles sans télécharger Aseprite. Le second produit un exécutable win-x64 autonome compressé. Le trimming reste désactivé pour WPF. Les packs Microsoft nécessaires à la première publication sont restaurés par NuGet. Le générateur graphique se relance si besoin avec **dotnet run --project scripts\Art -c Release** depuis la racine. Les PNG et l’icône sont déjà dans le projet.
+La première publication récupère les composants Microsoft via NuGet. Les ressources graphiques sont déjà incluses. Pour les régénérer, exécutez `dotnet run --project scripts\Art -c Release`.
 
-Le [rapport de validation](docs/TESTS.md) détaille les essais réalisés, les limites et les commandes de reproduction. Voir également les [notices](THIRD_PARTY_NOTICES.md) et le [guide de publication](docs/PUBLICATION.md).
+[Interface WPF](src/SpriteForge) · [Moteur de compilation](src/SpriteForge.Core) · [Tests](tests) · [Rapport de validation](docs/TESTS.md) · [Guide de publication](docs/PUBLICATION.md)
 
-Sur le poste de développement initial, le SDK et les packs Microsoft sont également disponibles dans C:\dev\.work. Les scripts les détectent si aucun SDK 10 global n’est disponible. Ces composants restent hors de l’archive des sources et ne servent pas à exécuter le lanceur.
+</details>
+
+---
+
+SpriteForge est un projet indépendant, sans affiliation avec Igara Studio. Le lanceur ne contient aucune copie précompilée d’Aseprite. Réservez votre compilation à un usage personnel et ne redistribuez ni l’exécutable d’Aseprite ni ses sauvegardes. [Licence d’Aseprite](https://github.com/aseprite/aseprite/blob/main/EULA.txt) · [Licences des composants](THIRD_PARTY_NOTICES.md)
