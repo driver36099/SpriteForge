@@ -1,0 +1,117 @@
+<UserControl x:Class="SpriteForge.Views.SettingsView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="{StaticResource White}" FontSize="14">
+  <UserControl.Resources>
+    <Style x:Key="Opt" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Margin" Value="0,3,8,3"/><Setter Property="MinWidth" Value="125"/>
+      <EventSetter Event="Click" Handler="OptionClick"/>
+    </Style>
+    <Style x:Key="GroupTitle" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+      <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="15"/><Setter Property="Margin" Value="0,6"/>
+    </Style>
+  </UserControl.Resources>
+  <DockPanel Margin="26,13,26,12">
+    <DockPanel DockPanel.Dock="Top">
+      <Button Click="Back" DockPanel.Dock="Left" Style="{StaticResource Flat}" Margin="0,0,9,0" ToolTip="Back to Aseprite"><Image Source="/SpriteForge;component/Assets/Icons/back.png"/></Button>
+      <TextBlock Text="Settings" Style="{StaticResource Heading}"/>
+    </DockPanel>
+    <UniformGrid x:Name="Tabs" Rows="1" DockPanel.Dock="Top" Margin="0,11,0,12">
+      <RadioButton Content="General" Click="SelectTab"/>
+      <RadioButton Content="Build" Click="SelectTab"/>
+      <RadioButton Content="Storage" Click="SelectTab"/>
+      <RadioButton Content="Maintenance" Click="SelectTab"/>
+      <RadioButton Content="About" Click="SelectTab"/>
+    </UniformGrid>
+    <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <Grid x:Name="Pages" Margin="3,0,6,0">
+        <StackPanel>
+          <TextBlock Text="{Binding FolderLabel}" Style="{StaticResource GroupTitle}"/>
+          <TextBlock Text="{Binding Folder}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Folder}" Margin="0,0,0,8"/>
+          <WrapPanel>
+            <Button Content="Change installation directory" Style="{StaticResource Opt}" Tag="change" IsEnabled="{Binding CanChange}"/>
+            <Button Content="Open installation folder" Style="{StaticResource Opt}" Tag="open" IsEnabled="{Binding HasApp}"/>
+          </WrapPanel>
+          <TextBlock Text="Shortcuts" Style="{StaticResource GroupTitle}" Margin="0,10,0,5"/>
+          <WrapPanel>
+            <Button Content="Create desktop shortcut" Tag="desktop" Style="{StaticResource Opt}" IsEnabled="{Binding Managed}"/>
+            <Button Content="Create Start Menu shortcut" Tag="start" Style="{StaticResource Opt}" IsEnabled="{Binding Managed}"/>
+          </WrapPanel>
+          <CheckBox Margin="0,15,0,11" Content="Enable animations" IsChecked="{Binding Options.Animations}" Click="Save"/>
+          <Button HorizontalAlignment="Left" Content="Check for updates now" Tag="check" Style="{StaticResource Opt}"/>
+        </StackPanel>
+        <StackPanel>
+          <DockPanel Margin="0,3">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" x:Name="Profiles">
+              <RadioButton Content="Eco" Click="Profile"/><RadioButton Content="Balanced" Click="Profile"/><RadioButton Content="Performance" Click="Profile"/>
+            </StackPanel>
+            <TextBlock Text="Build performance" Style="{StaticResource GroupTitle}"/>
+          </DockPanel>
+          <TextBlock x:Name="ProfileInfo" Style="{StaticResource Caption}" Margin="0,2,0,6"/>
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+              <Button Content="−" Click="Less" Width="34" Padding="3,1,3,4"/>
+              <TextBlock x:Name="Jobs" Width="58" TextAlignment="Center"/>
+              <Button Content="+" Click="More" Width="34" Padding="3,1,3,4"/>
+              <Button Content="Auto" Click="Auto" Margin="6,0,0,0"/>
+            </StackPanel>
+            <TextBlock Text="Maximum parallel compilation jobs" FontWeight="SemiBold"/>
+          </DockPanel>
+          <TextBlock Text="{Binding JobsLabel}" Style="{StaticResource Caption}" Margin="0,2,0,7"/>
+          <CheckBox x:Name="OptimizeChecks" Content="Optimize CMake checks" ToolTip="Run compatible checks in parallel within your job limit. Turn off to use standard CMake checks." IsChecked="{Binding Options.OptimizeCMake}" Click="Save"/>
+          <DockPanel Margin="0,3,0,5">
+            <Button Content="Change cache" Tag="cache" Style="{StaticResource Opt}" DockPanel.Dock="Right"/>
+            <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
+              <TextBlock Text="Cache directory" FontWeight="SemiBold"/>
+              <TextBlock Text="{Binding Options.Cache}" ToolTip="{Binding Options.Cache}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+            </StackPanel>
+          </DockPanel>
+          <CheckBox Content="Keep build files for offline repair" IsChecked="{Binding Options.KeepBuild}" Click="Save"/>
+          <CheckBox Content="Keep downloaded dependencies" IsChecked="{Binding Options.KeepDownloads}" Click="Save"/>
+          <CheckBox Content="Remove temporary files after installation" IsChecked="{Binding Options.CleanTemp}" Click="Save"/>
+          <CheckBox Content="Use a portable copy of CMake" IsChecked="{Binding Options.PortableCMake}" Click="Save"/>
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Text="Disk usage" Style="{StaticResource GroupTitle}"/>
+          <Grid Margin="0,6,0,12">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="145"/><ColumnDefinition Width="215"/></Grid.ColumnDefinitions>
+            <Grid.RowDefinitions><RowDefinition Height="47"/><RowDefinition Height="47"/><RowDefinition Height="47"/><RowDefinition Height="47"/></Grid.RowDefinitions>
+            <TextBlock Text="Installed application"/><TextBlock x:Name="InstalledSize" Grid.Column="1" Foreground="{StaticResource Purple}"/>
+            <TextBlock Text="Download cache" Grid.Row="1"/><TextBlock x:Name="CacheSize" Grid.Row="1" Grid.Column="1" Foreground="{StaticResource Purple}"/>
+            <TextBlock Text="Build files" Grid.Row="2"/><TextBlock x:Name="BuildSize" Grid.Row="2" Grid.Column="1" Foreground="{StaticResource Purple}"/>
+            <TextBlock Text="Previous version" Grid.Row="3"/><TextBlock x:Name="BackupSize" Grid.Row="3" Grid.Column="1" Foreground="{StaticResource Purple}"/>
+            <Button Content="Clear download cache" Style="{StaticResource Opt}" Grid.Row="1" Grid.Column="2" Tag="clearcache"/>
+            <Button Content="Clear build files" Style="{StaticResource Opt}" Grid.Row="2" Grid.Column="2" Tag="clearbuild"/>
+            <Button Content="Remove previous version" Style="{StaticResource Opt}" Grid.Row="3" Grid.Column="2" Tag="clearbackup" x:Name="RemoveBackup"/>
+          </Grid>
+          <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Text="Cleaning the cache or build files does not remove shared developer tools, settings or personal projects."/>
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Text="Installation" Style="{StaticResource GroupTitle}"/>
+          <WrapPanel>
+            <Button Content="Verify installation" Tag="verify" Style="{StaticResource Opt}" IsEnabled="{Binding HasApp}"/>
+            <Button Content="Repair installation" Tag="repair" Style="{StaticResource Opt}" IsEnabled="{Binding Managed}"/>
+            <Button Content="Restore previous version" Tag="restore" Style="{StaticResource Opt}" x:Name="RollbackButton"/>
+          </WrapPanel>
+          <WrapPanel Margin="0,3,0,7">
+            <Button Content="Locate existing installation" Tag="locate" Style="{StaticResource Opt}" IsEnabled="{Binding CanLocate}"/>
+            <Button Content="Uninstall Aseprite" Tag="uninstall" Foreground="#FFAFB7" Style="{StaticResource Opt}" Visibility="{Binding Managed,Converter={StaticResource Visible}}"/>
+            <Button Content="Forget installation" Tag="forget" Style="{StaticResource Opt}" Visibility="{Binding External,Converter={StaticResource Visible}}"/>
+          </WrapPanel>
+          <TextBlock Text="Steam and external installations are read-only." Style="{StaticResource Caption}"/>
+          <TextBlock Text="Diagnostics" Style="{StaticResource GroupTitle}" Margin="0,17,0,5"/>
+          <WrapPanel><Button Content="Open logs folder" Tag="logs" Style="{StaticResource Opt}"/><Button Content="Export diagnostic logs" Tag="export" Style="{StaticResource Opt}"/></WrapPanel>
+          <TextBlock Text="Logs are stored locally and may include file paths. Review them before sharing." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,7"/>
+        </StackPanel>
+        <StackPanel>
+          <StackPanel Orientation="Horizontal" Margin="0,8">
+            <Image Source="/SpriteForge;component/Assets/Icons/logo.png" Width="54" Height="54" Margin="0,0,17,0"/>
+            <StackPanel><TextBlock Text="{Binding Launcher}" Style="{StaticResource Heading}" FontSize="30"/><TextBlock Style="{StaticResource Caption}"><Run Text="Aseprite   "/><Run Text="{Binding Version,Mode=OneWay}"/></TextBlock></StackPanel>
+          </StackPanel>
+          <TextBlock Text="SpriteForge is an independent project. It is not affiliated with or endorsed by Igara Studio. Aseprite is built locally for personal use." TextWrapping="Wrap" Margin="0,8,0,15" LineHeight="21"/>
+          <WrapPanel><Button Content="Official Aseprite repository" Tag="repository" Style="{StaticResource Opt}"/><Button x:Name="LicenseButton" Content="Licenses" Tag="licenses" Style="{StaticResource Opt}"/><Button Content="Aseprite EULA" Tag="eula" Style="{StaticResource Opt}"/></WrapPanel>
+          <Button HorizontalAlignment="Left" Content="Check for SpriteForge updates" Tag="launcher" x:Name="SelfUpdate" Style="{StaticResource Opt}" Margin="0,14,0,6"/>
+          <TextBlock x:Name="UpdateInfo" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+        </StackPanel>
+      </Grid>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

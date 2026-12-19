@@ -1,0 +1,242 @@
+using SpriteForge.Core;
+using SpriteForge.Views;
+using SpriteForge.ViewModels;
+using System.IO;
+using System.Diagnostics;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+
+namespace SpriteForge.VisualTests;
+
+internal static class Program
+{
+    static string output = "";
+    static int exit = 1;
+    [STAThread]
+    static int Main(string[] args)
+    {
+        output = Path.GetFullPath(args[0]);
+        Directory.CreateDirectory(output);
+        Paths.Root = Path.Combine(output, "Test-" + Guid.NewGuid().ToString("N"));
+        RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/SpriteForge;component/Themes/Forge.xaml", UriKind.Relative) });
+        app.Startup += async (_, _) =>
+        {
+            try
+            {
+                if (args.Length > 1 && args[1] == "notes") await Notes(args[2], args.Length > 3 ? args[3] : null);
+                else if (args.Length > 1 && args[1] == "launch") await LaunchOffline(args[2]);
+                else if (args.Length > 1 && args[1] == "update") await Update(args[2], args.Length > 3 ? args[3] : null);
+                else await Screens();
+                exit = 0;
+            }
+            catch (Exception e) { Console.Error.WriteLine(e); }
+            finally { app.Shutdown(); }
+        };
+        app.Run();
+        return exit;
+    }
+    static async Task Until(Func<bool> done, int n = 350)
+    {
+        while (!done() && n-- > 0) await Task.Delay(100);
+        if (!done()) throw new TimeoutException("Timed out waiting for the UI.");
+    }
+    static async Task Snap(MainWindow w, string file, int dpi = 96)
+    {
+        await Task.Delay(225);
+        w.UpdateLayout();
+        var root = (FrameworkElement)w.Content;
+        int width = (int)Math.Ceiling(root.ActualWidth * dpi / 96);
+        int height = (int)Math.Ceiling(root.ActualHeight * dpi / 96);
+        var target = new RenderTargetBitmap(width, height, dpi, dpi, PixelFormats.Pbgra32);
+        target.Render(root);
+        var png = new PngBitmapEncoder();
+        png.Frames.Add(BitmapFrame.Create(target));
+        using var outputFile = File.Create(Path.Combine(output, file + ".png")); png.Save(outputFile);
+        Console.WriteLine($"PASS  {file}  {width} x {height}");
+    }
+    static void Click(FrameworkElement scope, string handler)
+    {
+        var b = (Button)scope.FindName(handler);
+        if (!b.IsEnabled) throw new Exception(handler + " is disabled.");
+        b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    }
+    static async Task Screens()
+    {
+        MainWindow w = new();
+        w.Show();
+        var vm = (MainViewModel)w.DataContext;
+        await Until(() => vm.Ready && vm.Network != "Connecting");
+        foreach (int dpi in new[] { 96, 120, 144, 192 }) await Snap(w, "home-" + dpi, dpi);
+        Click(w, "SettingsButton");
+        var settings = (SettingsView)((ContentControl)w.FindName("SettingsHost")).Content;
+        for (int i = 0; i < 5; i++) { settings.ShowTab(i); await Snap(w, "settings-" + i); }
+        Click(settings, "LicenseButton");
+        await Snap(w, "licenses");
+        if (((TextBlock)w.FindName("PromptTitle")).Text != "Licenses") throw new InvalidOperationException("Licenses not loaded.");
+        ((Button)((WrapPanel)w.FindName("DialogActions")).Children[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await Task.Delay(150);
+        Click(w, "SettingsButton");
+        Click(w, "LogButton");
+        await Snap(w, "logs");
+        Click(w, "LogButton");
+        if (vm.Current == null)
+        {
+            Click(w, "InstallButton");
+            await Snap(w, "progress");
+            await Until(() => ((UIElement)w.FindName("Overlay")).IsVisible);
+            await Snap(w, "review");
+            var buttons = (WrapPanel)w.FindName("DialogActions");
+            var cancel = buttons.Children.OfType<Button>().SingleOrDefault(b => b.Content.ToString() == "Cancel");
+            if (cancel == null) throw new InvalidOperationException(((TextBlock)w.FindName("PromptText")).Text);
+            cancel.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await Until(() => !vm.Busy);
+            if (File.Exists(Paths.Manifest)) throw new Exception("Unexpected installation after cancelling review.");
+        }
+        Click(w, "NewButton"); await Snap(w, "notes");
+        w.Close();
+    }
+    static async Task Update(string bin, string? response)
+    {
+        using var log = new ForgeLog();
+        var svc = new InstallationService(log, _ => { });
+        var app = await svc.Install(bin, Paths.DefaultInstall, "v" + InstallationDetection.Locate(bin).Version, ["Integration"], null, default);
+        var w = response == null ? new MainWindow() : new MainWindow(_ => Task.FromResult(Store.Read<Release>(response)!));
+        w.Show();
+        var vm = (MainViewModel)w.DataContext;
+        await Until(() => vm.Ready && vm.Network == "Online");
+        if (!vm.Offer) throw new Exception("Missing update offer");
+        await Snap(w, "update");
+        w.Width = w.MinWidth; w.Height = w.MinHeight;
+        await Snap(w, "update-small");
+        w.Close();
+        svc.Uninstall(app);
+    }
+    static async Task Notes(string bin, string? cache)
+    {
+        using var log = new ForgeLog();
+        var svc = new InstallationService(log, _ => { });
+        var app = await svc.Install(bin, Paths.DefaultInstall, "v" + InstallationDetection.Locate(bin).Version, ["Integration"], null, default);
+        var api = new GitHubReleaseService();
+        var latest = await api.Latest(default);
+        var gate = new TaskCompletionSource<Release>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var w = new MainWindow(_ => gate.Task);
+        w.Show();
+        var vm = (MainViewModel)w.DataContext;
+        await Until(() => vm.Ready);
+        // Only the UI's installed version is simulated. The verified files and
+        // manifest stay at the installed version, and this trial cancels at CMake.
+        vm.Current = app with { Version = "1.3.18.6", Tag = "v1.3.18.6" };
+        gate.SetResult(latest);
+        await Until(() => vm.Offer && File.Exists(Path.Combine(Paths.Root, "notes-1.json")));
+        if (vm.Preview.Length == 0) throw new Exception("Missing automatic preview");
+        await Snap(w, "update-preview");
+        Click(w, "NewButton");
+        var versions = (ListBox)w.FindName("NoteVersions");
+        var name = (TextBlock)w.FindName("NotesTitle");
+        await Until(() => versions.Items.Count > 1 && name.Text.Contains(latest.Number));
+        if (!((Button)w.FindName("NotesLaunch")).IsVisible) throw new Exception("Missing launch option");
+        foreach (var dpi in new[] { 96, 120, 144, 192 }) await Snap(w, "releases-" + dpi, dpi);
+        w.Width = w.MinWidth; w.Height = w.MinHeight;
+        versions.SelectedIndex = 1;
+        if (name.Text.Contains(latest.Number)) throw new Exception("Release selection did not change");
+        var chosen = name.Text;
+        await Snap(w, "releases-older");
+        int first = versions.Items.Count;
+        Click(w, "OlderNotes");
+        await Until(() => versions.Items.Count > first);
+        if (name.Text != chosen) throw new Exception("Loading more notes lost the selection");
+        Console.WriteLine($"PASS  {first} releases -> {versions.Items.Count}, selection retained");
+        versions.SelectedIndex = 0;
+        await Snap(w, "releases-small");
+        if (cache != null)
+        {
+            var tools = await ToolDetection.Detect(default);
+            if (tools.NeedsVisualStudio || tools.CMake == null || tools.Ninja == null)
+                throw new Exception("Cancellation test requires installed tools.");
+            var recipe = await api.Resolve(latest, default);
+            Directory.CreateDirectory(Paths.DefaultCache);
+            foreach (var asset in new[] { recipe.Source, recipe.Skia })
+            {
+                string path = Path.Combine(cache, DownloadService.Key(asset));
+                if (!DownloadService.Valid(path, asset)) throw new Exception("Verified archive required.");
+                File.Copy(path, Path.Combine(Paths.DefaultCache, Path.GetFileName(path)));
+            }
+            Click(w, "NotesAction");
+            await Until(() => ((FrameworkElement)w.FindName("Overlay")).IsVisible, 600);
+            var review = ((TextBlock)w.FindName("PromptText")).Text;
+            if (!review.Contains("What's new in " + latest.Number)) throw new Exception(review);
+            await Snap(w, "review-notes");
+            ((WrapPanel)w.FindName("DialogActions")).Children.OfType<Button>().Single(b => b.Content.ToString() == "Build Aseprite")
+                .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await Until(() => ((Button)w.FindName("BuildNotes")).IsVisible);
+            Click(w, "BuildNotes");
+            var progress = (TextBlock)w.FindName("NotesProgress");
+            await Until(() => progress.Text.Contains("Configuring CMake"), 1500);
+            await Task.Delay(4800);
+            if (((Button)w.FindName("NotesAction")).Content.ToString() != "Back to progress" || ((Button)w.FindName("NotesLaunch")).IsVisible)
+                throw new Exception("Stale update actions while building");
+            await Snap(w, "releases-progress");
+            Click(w, "NotesAction");
+            await Snap(w, "configuring");
+            Click(w, "CancelButton");
+            await Until(() => !vm.Busy, 700);
+            if (!((TextBlock)w.FindName("FooterHint")).Text.Contains("cancelled")) throw new Exception("Did not cancel");
+            if (Paths.WorkFolders(Paths.Build).Any()) throw new Exception("Cancelled build not cleaned up.");
+            await svc.Verify(app, default);
+            Console.WriteLine("PASS  Cancelled during CMake. Installation preserved.");
+        }
+        var previous = vm.Current;
+        vm.Current = app;
+        vm.Refresh();
+        w.ShowInstalled(previous);
+        if (!((FrameworkElement)w.FindName("NotesView")).IsVisible || ((Button)w.FindName("NotesAction")).Content.ToString() != "Launch Aseprite"
+            || !name.Text.Contains(app.Version) || ((Button)w.FindName("NotesLaunch")).IsVisible)
+            throw new Exception("Missing release notes or stale controls after an update");
+        await Snap(w, "releases-installed");
+        Console.WriteLine("PASS  Update completion view selects the installed version");
+        w.Close();
+        var offline = new MainWindow(_ => throw new System.Net.Http.HttpRequestException("Offline test"));
+        offline.Show();
+        await Until(() => ((MainViewModel)offline.DataContext).Network == "Offline");
+        Click(offline, "NewButton");
+        var saved = (ListBox)offline.FindName("NoteVersions");
+        if (saved.Items.Count != first) throw new Exception("Offline history missing");
+        await Snap(offline, "releases-offline");
+        Click(offline, "OlderNotes");
+        await Until(() => saved.Items.Count > first, 20);
+        Console.WriteLine("PASS  Offline pagination from disk");
+        Click(offline, "NotesBack");
+        if (!((Button)offline.FindName("InstallButton")).IsVisible) throw new Exception("Back failed");
+        offline.Close();
+        svc.Uninstall(app);
+        Console.WriteLine("PASS  Offline history, navigation and cleanup");
+    }
+    static async Task LaunchOffline(string bin)
+    {
+        using var log = new ForgeLog();
+        var svc = new InstallationService(log, _ => { });
+        var app = await svc.Install(bin, Paths.DefaultInstall, "v" + InstallationDetection.Locate(bin).Version, ["Integration"], null, default);
+        File.WriteAllText(Path.Combine(app.Folder, "aseprite.ini"), "");
+        var w = new MainWindow(_ => throw new System.Net.Http.HttpRequestException("Offline test"));
+        bool closed = false;
+        w.Closed += (_, _) => closed = true;
+        w.Show();
+        var vm = (MainViewModel)w.DataContext;
+        await Until(() => vm.Ready && vm.Network == "Offline");
+        await Snap(w, "offline");
+        if (vm.Primary != "Launch Aseprite") throw new Exception(vm.Primary);
+        Click(w, "InstallButton");
+        await Until(() => closed);
+        var child = Process.GetProcessesByName("aseprite").Single(p => Paths.Same(p.MainModule!.FileName, app.Exe));
+        Console.WriteLine($"PASS  Aseprite window {child.MainWindowTitle}, launcher window closed: {closed}");
+        await Task.Delay(1800);
+        if (!child.CloseMainWindow() || !child.WaitForExit(15000)) throw new Exception("The isolated test window did not close normally.");
+        svc.Uninstall(app);
+    }
+}

@@ -1,0 +1,227 @@
+<Window x:Class="SpriteForge.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:p="clr-namespace:SpriteForge.Controls"
+        Title="SpriteForge" Icon="Assets/Icons/SpriteForge.ico" Width="790" Height="552" MinWidth="718" MinHeight="525"
+        WindowStyle="None" ResizeMode="CanResize" WindowStartupLocation="CenterScreen" Background="{StaticResource Ground}"
+        Foreground="{StaticResource White}" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" SnapsToDevicePixels="True"
+        Loaded="OnLoaded" Closing="OnClosing" StateChanged="OnState" PreviewKeyDown="KeyPressed">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="52" GlassFrameThickness="0" CornerRadius="0" ResizeBorderThickness="6" UseAeroCaptionButtons="False"/>
+  </WindowChrome.WindowChrome>
+  <Border x:Name="Frame" BorderThickness="1" BorderBrush="#594D70">
+    <Grid x:Name="WindowGrid" Background="{StaticResource Ground}">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="54"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="43"/>
+      </Grid.RowDefinitions>
+      <Border BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Background="#211E31">
+        <DockPanel Margin="18,0,7,0">
+          <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" WindowChrome.IsHitTestVisibleInChrome="True">
+            <Button x:Name="SettingsButton" Style="{StaticResource Flat}" Click="OpenSettings" IsEnabled="{Binding Editable}" Margin="0,0,14,0">
+              <StackPanel Orientation="Horizontal"><Image Source="Assets/Icons/settings.png" Margin="0,0,8,0"/><TextBlock Foreground="{StaticResource White}" Text="Settings"/></StackPanel>
+            </Button>
+            <Border Width="1" Background="{StaticResource Line}" Height="21" Margin="0,0,7,0"/>
+            <Button Style="{StaticResource Flat}" Width="38" Height="34" AutomationProperties.Name="Minimize" Click="Minimize"><Image Source="Assets/Icons/min.png"/></Button>
+            <Button Style="{StaticResource Flat}" Width="38" Height="34" AutomationProperties.Name="Maximize or restore" Click="Maximize"><Image Source="Assets/Icons/max.png"/></Button>
+            <Button Style="{StaticResource Flat}" Width="38" Height="34" AutomationProperties.Name="Close" Click="CloseWindow"><Image Source="Assets/Icons/close.png"/></Button>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal">
+            <Image Source="Assets/Icons/logo.png" Width="34" Height="34" Margin="0,0,10,0"/>
+            <TextBlock Text="SpriteForge" Style="{StaticResource Heading}" FontSize="31"/>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
+      <Grid Grid.Row="1" x:Name="Body">
+        <Grid x:Name="Home">
+          <Grid.RowDefinitions><RowDefinition Height="*" MinHeight="245"/><RowDefinition Height="85"/><RowDefinition Height="80"/></Grid.RowDefinitions>
+          <Grid Background="#1F1B34" ClipToBounds="True">
+            <Image x:Name="Scene" Width="Auto" Height="Auto" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Stretch="Fill" Source="Assets/Sprites/forge0.png"/>
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Left" Margin="33,0,0,0" Width="332">
+              <TextBlock Text="Aseprite" Style="{StaticResource Heading}" FontSize="65" LineHeight="57" LineStackingStrategy="BlockLineHeight" Margin="0,0,0,3"/>
+              <StackPanel Orientation="Horizontal" Margin="2,2,0,0">
+                <Border Background="{Binding StatusColor}" Width="8" Height="8" Margin="0,0,9,0"/>
+                <TextBlock Text="{Binding Status}" Foreground="{Binding StatusColor}" FontSize="14" FontWeight="SemiBold"/>
+              </StackPanel>
+              <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Foreground="#DED8EF" HorizontalAlignment="Left" Width="250" LineHeight="20" Margin="1,8,0,16"/>
+              <StackPanel Orientation="Horizontal">
+                <Button Style="{StaticResource Primary}" MinWidth="212" Click="Primary" x:Name="InstallButton" Height="49" IsEnabled="{Binding Editable}">
+                  <StackPanel Orientation="Horizontal"><Image Source="{Binding Icon}" Width="18" Height="18" Margin="0,0,12,0"/><TextBlock Text="{Binding Primary}" FontSize="16"/></StackPanel>
+                </Button>
+                
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Visibility="{Binding ShowSecond,Converter={StaticResource Visible}}" Margin="0,5,0,0">
+              <Button Style="{StaticResource Flat}" Padding="1,4" Click="Secondary" IsEnabled="{Binding Editable}">
+                <StackPanel Orientation="Horizontal"><Image Source="Assets/Icons/locate.png" Visibility="{Binding CanLocate,Converter={StaticResource Visible}}" Width="14" Height="14" Margin="0,0,8,0"/><TextBlock Text="{Binding Second}"/></StackPanel>
+              </Button>
+              <Button Margin="9,0,0,0" Style="{StaticResource Flat}" Visibility="{Binding Offer,Converter={StaticResource Visible}}" Click="Later" Content="Remind Me Later" FontSize="12" Padding="4,2"/>
+              </StackPanel>
+            </StackPanel>
+          </Grid>
+          <Border Grid.Row="1" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Background="{StaticResource Panel}" Padding="30,0">
+            <DockPanel>
+              <Button x:Name="ChangeButton" DockPanel.Dock="Right" Margin="14,0,0,0" IsEnabled="{Binding CanChange}" Click="ChangeInstall" Content="Change Install Location"/>
+              <Image Source="Assets/Icons/folder.png" Width="24" Height="24" Margin="1,0,16,0"/>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{Binding FolderLabel}" FontWeight="SemiBold" FontSize="15"/>
+                <TextBlock Text="{Binding Folder}" Style="{StaticResource Caption}" Margin="0,5,0,0" ToolTip="{Binding Folder}" TextTrimming="CharacterEllipsis"/>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <Border Grid.Row="2" Background="{StaticResource Panel}" Padding="30,0">
+            <DockPanel>
+              <DockPanel DockPanel.Dock="Top"><Border Height="1" Background="{StaticResource Line}"/></DockPanel>
+              <Button Style="{StaticResource Flat}" Click="OpenAdvanced" IsEnabled="{Binding Editable}" DockPanel.Dock="Right" Margin="9,0,0,0">
+                <StackPanel Orientation="Horizontal"><Image Source="Assets/Icons/advanced.png" Margin="0,0,8,0"/><TextBlock Text="Advanced"/></StackPanel>
+              </Button>
+              <Button Style="{StaticResource Flat}" Click="WhatsNew" x:Name="NewButton" DockPanel.Dock="Right" IsEnabled="{Binding Editable}" Margin="0,0,4,0">
+                <StackPanel Orientation="Horizontal"><Image Source="Assets/Icons/notes.png" Margin="0,0,8,0"/><TextBlock Text="What's New"/></StackPanel>
+              </Button>
+              <Image Source="Assets/Icons/cube.png" Width="24" Height="24" Margin="1,0,16,0"/>
+              <StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding ReleaseTitle}" FontWeight="SemiBold" FontSize="15"/>
+                <TextBlock Text="{Binding ReleaseNote}" ToolTip="{Binding ReleaseNote}" TextWrapping="Wrap" MaxHeight="36" LineHeight="17" TextTrimming="CharacterEllipsis" Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+        </Grid>
+        <Grid x:Name="ProgressPage" Visibility="Collapsed" Margin="30,17,30,16">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <DockPanel>
+            <TextBlock x:Name="Percent" DockPanel.Dock="Right" Foreground="{StaticResource Accent}" Style="{StaticResource Heading}" FontSize="40"/>
+            <TextBlock x:Name="OperationTitle" Text="Installing Aseprite" Style="{StaticResource Heading}"/>
+          </DockPanel>
+          <Border Grid.Row="1" Background="#100F19" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="4" Margin="0,10,0,14">
+            <p:PixelMeter x:Name="Meter" Height="17" RenderOptions.EdgeMode="Aliased"/>
+          </Border>
+          <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <StackPanel x:Name="StageList" VerticalAlignment="Center"/>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <Border BorderBrush="#51496B" BorderThickness="2" Background="{StaticResource Panel}" MaxWidth="312" Height="148" ClipToBounds="True">
+                <Image Width="Auto" Height="Auto" x:Name="WorkScene" Stretch="UniformToFill" HorizontalAlignment="Right" Source="Assets/Sprites/forge0.png"/>
+              </Border>
+              <TextBlock x:Name="Detail" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Purple}" Margin="0,9,0,2" FontWeight="SemiBold"/>
+              <TextBlock x:Name="Rate" Style="{StaticResource Caption}" HorizontalAlignment="Center"/>
+            </StackPanel>
+          </Grid>
+          <DockPanel Grid.Row="3" Margin="0,10,0,0">
+            <Button x:Name="CancelButton" DockPanel.Dock="Right" MinWidth="100" Click="CancelOperation" Content="Cancel"/>
+            <Button x:Name="BuildNotes" DockPanel.Dock="Right" Margin="0,0,16,0" Style="{StaticResource Flat}" Click="WhatsNew" Visibility="Collapsed">
+              <StackPanel Orientation="Horizontal"><Image Source="Assets/Icons/notes.png" Margin="0,0,8,0"/><TextBlock Text="What's New"/></StackPanel>
+            </Button>
+            <StackPanel VerticalAlignment="Center"><TextBlock x:Name="Elapsed"/><TextBlock x:Name="Remaining" Style="{StaticResource Caption}" Margin="0,2,0,0"/></StackPanel>
+          </DockPanel>
+        </Grid>
+        <Grid x:Name="NotesView" Visibility="Collapsed" Margin="28,12,28,14">
+          <Grid.RowDefinitions><RowDefinition Height="54"/><RowDefinition Height="*"/><RowDefinition Height="60"/></Grid.RowDefinitions>
+          <DockPanel Margin="0,0,0,9">
+            <Button x:Name="NotesBack" Style="{StaticResource Flat}" Click="BackFromNotes" Padding="4,5,9,5" Margin="0,0,14,0">
+              <StackPanel Orientation="Horizontal"><Image Source="Assets/Icons/back.png" Margin="0,0,7,0"/><TextBlock Text="Back"/></StackPanel>
+            </Button>
+            <TextBlock Text="What's New" Style="{StaticResource Heading}"/>
+            <TextBlock x:Name="NotesStatus" Style="{StaticResource Caption}" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis"/>
+          </DockPanel>
+          <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="160"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Top" Text="RELEASES" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Muted}" Margin="10,1,0,8"/>
+              <Button DockPanel.Dock="Bottom" x:Name="OlderNotes" Style="{StaticResource Flat}" Content="Older releases" Click="LoadOlder" Margin="0,4,0,0"/>
+              <ListBox x:Name="NoteVersions" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                       HorizontalContentAlignment="Stretch" SelectionChanged="ChooseNote" AutomationProperties.Name="Aseprite releases">
+                <ListBox.ItemContainerStyle>
+                  <Style TargetType="ListBoxItem">
+                    <Setter Property="Cursor" Value="Hand"/>
+                    <Setter Property="Template">
+                      <Setter.Value><ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Item" Margin="0,0,3,3" Padding="9,9,4,9" Background="{StaticResource Panel}" BorderThickness="3,0,0,0" BorderBrush="Transparent">
+                          <StackPanel>
+                            <TextBlock Text="{Binding Number}" FontWeight="SemiBold" Foreground="{StaticResource White}"/>
+                            <TextBlock Text="{Binding Label}" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,2,0,0"/>
+                          </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Item" Property="Background" Value="#372F51"/></Trigger>
+                          <Trigger Property="IsSelected" Value="True"><Setter TargetName="Item" Property="Background" Value="#463960"/><Setter TargetName="Item" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+                        </ControlTemplate.Triggers>
+                      </ControlTemplate></Setter.Value>
+                    </Setter>
+                  </Style>
+                </ListBox.ItemContainerStyle>
+              </ListBox>
+            </DockPanel>
+            <Border Grid.Column="2" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="18,10,10,12">
+              <DockPanel>
+                <Border DockPanel.Dock="Top" Margin="0,0,8,10" Padding="0,0,0,9" BorderThickness="0,0,0,1" BorderBrush="{StaticResource Line}">
+                  <DockPanel>
+                    <Image Source="Assets/Icons/cube.png" Width="22" Height="22" Margin="0,0,10,0"/>
+                    <TextBlock x:Name="NotesDate" DockPanel.Dock="Right" Style="{StaticResource Caption}"/>
+                    <TextBlock x:Name="NotesTitle" Style="{StaticResource Heading}" FontSize="30" TextTrimming="CharacterEllipsis"/>
+                  </DockPanel>
+                </Border>
+                <ScrollViewer x:Name="NotesScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False">
+                  <StackPanel x:Name="NotesBody" Margin="0,0,10,0"/>
+                </ScrollViewer>
+              </DockPanel>
+            </Border>
+          </Grid>
+          <DockPanel Grid.Row="2" Margin="0,12,0,0">
+            <Button x:Name="NotesLink" Style="{StaticResource Flat}" Click="ViewNoteOnline">
+              <StackPanel Orientation="Horizontal"><Image Source="Assets/Icons/link.png" Margin="0,0,8,0"/><TextBlock Text="View on GitHub"/></StackPanel>
+            </Button>
+            <Button x:Name="NotesAction" DockPanel.Dock="Right" Click="FromNotes" Style="{StaticResource Primary}" Margin="12,0,0,0"/>
+            <Button x:Name="NotesLaunch" DockPanel.Dock="Right" Click="LaunchFromNotes" Style="{StaticResource Flat}" Content="Launch Current Version"/>
+            <TextBlock x:Name="NotesProgress" HorizontalAlignment="Right" Foreground="{StaticResource Mint}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+          </DockPanel>
+        </Grid>
+        <ContentControl x:Name="SettingsHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Visibility="Collapsed"/>
+      </Grid>
+
+      <Border Grid.Row="2" x:Name="LogPanel" Visibility="Collapsed" Height="193" Background="#13111F" Padding="18,8,18,10" BorderThickness="0,1,0,0" BorderBrush="{StaticResource Line}">
+        <DockPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,5">
+            <CheckBox x:Name="Follow" Content="Auto Scroll" DockPanel.Dock="Right" FontSize="12" IsChecked="{Binding Options.AutoScroll}" Click="SaveOptions"/>
+            <StackPanel Orientation="Horizontal">
+              <Button Style="{StaticResource Flat}" Click="CopyLogs" Content="Copy Logs"/>
+              <Button Style="{StaticResource Flat}" Click="SaveLogs" Content="Save Logs"/>
+              <Button Style="{StaticResource Flat}" Click="ClearLogs" Content="Clear View"/>
+            </StackPanel>
+          </DockPanel>
+          <ListBox x:Name="LogView" Background="Transparent" BorderThickness="0" FontFamily="Consolas" FontSize="12" ScrollViewer.HorizontalScrollBarVisibility="Auto" VirtualizingPanel.VirtualizationMode="Recycling">
+            <ListBox.ItemTemplate><DataTemplate>
+              <TextBlock Text="{Binding}" Foreground="{Binding Color}" TextOptions.TextFormattingMode="Ideal"/>
+            </DataTemplate></ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+      <Border Grid.Row="3" Background="#1A1728" BorderThickness="0,1,0,0" BorderBrush="{StaticResource Line}" Padding="23,0,20,0">
+        <DockPanel>
+          <Button Style="{StaticResource Flat}" Click="ToggleLogs" x:Name="LogButton" DockPanel.Dock="Right">
+            <StackPanel Orientation="Horizontal"><Image Source="Assets/Icons/logs.png" Margin="0,0,8,0"/><TextBlock Text="Show Logs" x:Name="LogsLabel"/></StackPanel>
+          </Button>
+          <StackPanel Orientation="Horizontal">
+            <Border Background="{Binding NetworkColor}" Height="8" Width="8" Margin="0,0,8,0"/>
+            <TextBlock Text="{Binding Network}" Style="{StaticResource Caption}"/>
+            <Border Background="{StaticResource Line}" Width="1" Height="13" Margin="15,0"/>
+            <TextBlock Text="{Binding Launcher}" Style="{StaticResource Caption}"/>
+            <TextBlock Text="" x:Name="FooterHint" Foreground="{StaticResource Mint}" Margin="18,0,0,0" MaxWidth="310" TextTrimming="CharacterEllipsis" FontSize="12"/>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+      <Border x:Name="Overlay" Grid.Row="1" Grid.RowSpan="2" Visibility="Collapsed" Background="#CC100F19" Padding="16">
+        <Border Background="{StaticResource Panel}" BorderThickness="2" BorderBrush="#655581" MaxWidth="565" VerticalAlignment="Center" Padding="23,16,23,19" KeyboardNavigation.TabNavigation="Cycle">
+          <DockPanel>
+            <TextBlock x:Name="PromptTitle" DockPanel.Dock="Top" Style="{StaticResource Heading}" FontSize="31" Margin="0,0,0,11" TextWrapping="Wrap"/>
+            <WrapPanel DockPanel.Dock="Bottom" Margin="0,16,0,0" HorizontalAlignment="Right" x:Name="DialogActions"/>
+            <TextBlock x:Name="Consent" DockPanel.Dock="Bottom" Visibility="Collapsed" Foreground="{StaticResource Accent}" Margin="0,10,0,0"
+                       TextWrapping="Wrap" Text="Continue only if you accept the Aseprite EULA."/>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="270" x:Name="PromptScroll">
+              <StackPanel>
+                <TextBlock x:Name="PromptText" Foreground="#E1DAF4" LineHeight="20" TextWrapping="Wrap" Margin="0,0,8,0"/>
+                <TextBox x:Name="ErrorData" FontSize="12" FontFamily="Consolas" Margin="0,10,5,0" IsReadOnly="True" TextWrapping="Wrap" Visibility="Collapsed"/>
+              </StackPanel>
+            </ScrollViewer>
+          </DockPanel>
+        </Border>
+      </Border>
+    </Grid>
+  </Border>
+</Window>
+

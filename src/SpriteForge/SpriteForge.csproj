@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>Assets\Icons\SpriteForge.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <PublishTrimmed>false</PublishTrimmed>
+    <DebugType>embedded</DebugType>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SpriteForge.Core\SpriteForge.Core.csproj"/>
+    <Resource Include="Assets\**\*.png;Assets\**\*.ttf;Assets\**\*.ico"/>
+    <EmbeddedResource Include="Assets\Fonts\OFL.txt;..\..\THIRD_PARTY_NOTICES.md;..\..\docs\licenses\*.txt"/>
+  </ItemGroup>
+</Project>
