@@ -1,5 +1,5 @@
 using SpriteForge.Core;
-using System.Globalization;
+using static SpriteForge.Core.Localization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -31,13 +31,13 @@ public partial class MainWindow
     {
         string preview = NoteFormatter.Preview(BodyFor(release), 2);
         if (preview.Length > 240) preview = preview[..237] + "…";
-        return preview.Length > 0 ? $"What's new in {release.Number}\n{preview}\n\n" : "";
+        return preview.Length > 0 ? Tr("NewIn", release.Number) + "\n" + preview + "\n\n" : "";
     }
 
     static string LauncherNotes(Release release)
     {
         string text = string.Join("\n", NoteFormatter.Lines(release.Body).Select(l => (l.Bullet ? "• " : "") + l.Text));
-        return text.Length == 0 ? "A launcher update is available." : "What's New\n\n" + text;
+        return text.Length == 0 ? Tr("LauncherAvailable") : Tr("WhatsNew") + "\n\n" + text;
     }
 
     void UpdatePreview()
@@ -88,9 +88,9 @@ public partial class MainWindow
     void NoteStatus()
     {
         if (!NotesView.IsVisible) return;
-        NotesStatus.Text = loadingNotes ? "Loading release history…" : failedPage != 0
-            ? "History unavailable · Showing available notes" : vm.Network != "Online" ? "Saved notes" : "Official Aseprite releases";
-        OlderNotes.Content = failedPage == 0 ? "Older releases" : "Retry";
+        NotesStatus.Text = Tr(loadingNotes ? "LoadingNotes" : failedPage != 0 ? "AvailableNotes" :
+            vm.Network != "Online" ? "SavedNotes" : "OfficialNotes");
+        OlderNotes.Content = Tr(failedPage == 0 ? "OlderReleases" : "Retry");
         OlderNotes.IsEnabled = !loadingNotes;
         OlderNotes.Visibility = failedPage != 0 || history.Count is > 0 and < 100 && history.Values.Last().HasMore
             ? Visibility.Visible : Visibility.Collapsed;
@@ -112,8 +112,8 @@ public partial class MainWindow
         var rows = ReleaseNote.Merge(AllNotes()).Select(n =>
         {
             bool installed = vm.Current != null && Release.Parse(n.Tag) == Release.Parse(vm.Version);
-            string label = installed ? "Installed" : n.Tag == vm.Latest?.Tag ? "Latest stable" :
-                n.Tag == buildRelease?.Tag ? "Building" : n.Date?.ToString("MMM d, yyyy", CultureInfo.InvariantCulture) ?? "Stable";
+            string label = installed ? Tr("Installed") : n.Tag == vm.Latest?.Tag ? Tr("Latest") :
+                n.Tag == buildRelease?.Tag ? Tr("Building") : n.Date?.ToString(Tr("ShortDate"), Core.Localization.Current.Culture) ?? Tr("Stable");
             return new VersionRow(n, n.Tag.TrimStart('v','V'), label);
         }).ToArray();
         NoteVersions.ItemsSource = rows;
@@ -138,13 +138,13 @@ public partial class MainWindow
         var note = row?.Note;
         bool update = !vm.Busy && vm.Newer && vm.Managed && !vm.Missing && note?.Tag == vm.Latest?.Tag;
         bool installed = vm.HasApp && Release.Parse(note?.Tag) == Release.Parse(vm.Version);
-        NotesAction.Content = vm.Busy ? "Back to progress" : update ? "Update Now" : !vm.HasApp || vm.Missing ? "Back to home" :
-            installed ? "Launch Aseprite" : "Launch Current Version";
+        NotesAction.Content = Tr(vm.Busy ? "BackToProgress" : update ? "UpdateNow" : !vm.HasApp || vm.Missing ? "BackHome" :
+            installed ? "Launch" : "LaunchCurrent");
         NotesLaunch.Visibility = update ? Visibility.Visible : Visibility.Collapsed;
         NotesLink.IsEnabled = note != null;
         if (!vm.Busy) NotesProgress.Text = "";
         NotesTitle.Text = row == null ? "Aseprite" : "Aseprite " + row.Number;
-        NotesDate.Text = note?.Date?.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture) ?? "";
+        NotesDate.Text = note?.Date?.ToString(Tr("LongDate"), Core.Localization.Current.Culture) ?? "";
         if (note != null && note == selectedNote) return;
         selectedNote = note;
         NotesBody.Children.Clear();
@@ -163,8 +163,7 @@ public partial class MainWindow
         }
         if (NotesBody.Children.Count == 0) NotesBody.Children.Add(new TextBlock
         {
-            Text = note == null ? "No saved release notes. Connect to GitHub to load the history." :
-                "No notes were published for this release. You can check the original release on GitHub.",
+            Text = Tr(note == null ? "NoHistory" : "NoNotes"),
             TextWrapping = TextWrapping.Wrap, LineHeight = 21
         });
     }

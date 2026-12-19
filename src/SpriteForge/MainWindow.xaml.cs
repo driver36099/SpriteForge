@@ -1,4 +1,5 @@
 using SpriteForge.Core;
+using static SpriteForge.Core.Localization;
 using SpriteForge.Views;
 using SpriteForge.ViewModels;
 using Microsoft.Win32;
@@ -31,7 +32,7 @@ public partial class MainWindow : Window
         {
             if (loadedSettings == null)
             {
-                loadedSettings = new SettingsView { Command = RunOption };
+                loadedSettings = new SettingsView { Command = RunOption, LanguageChanged = ChangeLanguage };
                 SettingsHost.Content = loadedSettings;
             }
             return loadedSettings;
@@ -41,10 +42,11 @@ public partial class MainWindow : Window
     readonly Stopwatch stopwatch = new();
     readonly DispatcherTimer pulse = new() { Interval = TimeSpan.FromMilliseconds(225) };
     readonly BitmapImage[] frames = Enumerable.Range(0, 8).Select(i => new BitmapImage(new Uri($"pack://application:,,,/SpriteForge;component/Assets/Sprites/forge{i}.png"))).ToArray();
-    readonly TextBlock[] stages = new TextBlock[ProgressInfo.Stages.Length];
+    readonly TextBlock[] stages = new TextBlock[ProgressInfo.StageCount];
     volatile ProgressInfo last = new(0);
     CancellationTokenSource? operation;
     TaskCompletionSource<string>? prompt;
+    TaskCompletionSource<string>? languageChoice;
     bool closeWhenDone, started, logsOpen;
     int tick, previousStep = -1;
     double savedHeight;
@@ -84,7 +86,7 @@ public partial class MainWindow : Window
         double scale = Math.Min(1, Math.Min(ActualWidth / 718, ActualHeight / (525 + (logsOpen ? LogPanel.Height : 0))));
         if (scale > 0) WindowGrid.LayoutTransform = scale >= 1 ? Transform.Identity : new ScaleTransform(scale, scale);
     }
-    void Report(ProgressInfo p) => last = p;
+    internal void Report(ProgressInfo p) => last = p;
     void OnLine(LogLine line)
     {
         pending.Enqueue(line.Text.Length > 2500 ? line with { Text = line.Text[..2500] + "…" } : line);
@@ -108,24 +110,81 @@ public partial class MainWindow : Window
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
         await Guard(Initialize);
     }
+    void ApplyLanguage(string? language)
+    {
+        Core.Localization.Select(language);
+        Language = System.Windows.Markup.XmlLanguage.GetLanguage(Core.Localization.Current.Culture.Name);
+        vm.Refresh();
+        LogsLabel.Text = Tr(logsOpen ? "HideLogs" : "ShowLogs");
+        FooterHint.Text = "";
+        selectedNote = null;
+        loadedSettings?.RefreshLanguage();
+    }
+
+    void PreviewLanguage(object sender, RoutedEventArgs e)
+    {
+        if (languageChoice == null || sender is not RadioButton choice) return;
+        ApplyLanguage((string)choice.Tag);
+        choice.Focus();
+    }
+
+    void ConfirmLanguage(object sender, RoutedEventArgs e) =>
+        languageChoice?.TrySetResult(Core.Localization.Current.Language);
+
+    void ChangeLanguage(string language)
+    {
+        if (vm.Locked || vm.Busy || prompt != null || !Core.Localization.Supported(language)) return;
+        string? previous = vm.Options.Language;
+        if (language == previous) return;
+        try
+        {
+            vm.Options.Language = language;
+            Store.Write(Paths.Config, vm.Options);
+            ApplyLanguage(language);
+        }
+        catch (Exception ex)
+        {
+            vm.Options.Language = previous;
+            ApplyLanguage(previous);
+            ReportFailure(ex);
+        }
+    }
+
     async Task Initialize()
     {
         vm.Locked = true; vm.Refresh();
+        log.Info("Starting " + vm.Launcher);
+        vm.Options = await Task.Run(() => Store.LoadSettings(log));
+        lifetime.Token.ThrowIfCancellationRequested();
+        ApplyLanguage(vm.Options.Language);
+        if (vm.Options.Language == null)
+        {
+            languageChoice = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            Screen(LanguagePage);
+            IntroEnglish.IsChecked = true;
+            if (!IntroEnglish.IsKeyboardFocused) IntroEnglish.Focus();
+            try
+            {
+                vm.Options.Language = await languageChoice.Task.WaitAsync(lifetime.Token);
+                Store.Write(Paths.Config, vm.Options);
+            }
+            finally { languageChoice = null; }
+        }
+        Screen(Home);
         var result = await Task.Run(() =>
         {
-            log.Info("Starting " + vm.Launcher);
-            var s = Store.LoadSettings(log);
             installs.Recover();
-            var app = InstallationDetection.Detect(s, log);
+            var app = InstallationDetection.Detect(vm.Options, log);
             if (app != null) log.Info("Detected " + (app.Managed ? "managed" : "external") + " Aseprite " + app.Version);
-            return (s, app, latest: api.CachedRelease(), notes: NotesPage.Read(1));
+            return (app, latest: api.CachedRelease(), notes: NotesPage.Read(1));
         });
-        vm.Options = result.s; vm.Current = result.app; vm.Latest = result.latest;
+        lifetime.Token.ThrowIfCancellationRequested();
+        vm.Current = result.app; vm.Latest = result.latest;
         if (result.notes != null) history[1] = result.notes;
         UpdatePreview();
         vm.Ready = true; vm.Locked = false; Refresh();
         _ = CheckUpdates(false);
-        if (vm.Options.ResumeTag is { } tag && await Ask("Resume installation?", "The previous build stopped for a Windows restart. Continue with " + tag + "?", "Resume", "Later") == "Resume")
+        if (vm.Options.ResumeTag is { } tag && await Ask(Tr("ResumeQuestion"), Tr("ResumeInfo", tag), "Resume", "Later") == "Resume")
             await Build(tag);
     }
     async Task CheckUpdates(bool manual)
@@ -142,7 +201,7 @@ public partial class MainWindow : Window
             {
                 vm.Options.RemindAfter = default; Persist();
                 if (vm.Newer && !vm.Busy && prompt == null) ShowNotes(r.Tag);
-                else if (!vm.Busy && prompt == null) await Ask("Update check", vm.HasApp ? vm.Status + $"\nInstalled version   {vm.Version}\nLatest version   {r.Number}" : "Latest stable version   " + r.Number, "OK");
+                else if (!vm.Busy && prompt == null) await Ask(Tr("UpdateCheck"), vm.HasApp ? vm.Status + "\n" + Tr("Versions", vm.Version, r.Number) : Tr("LatestVersion", r.Number), "OK");
             }
         }
         catch (Exception ex)
@@ -164,12 +223,12 @@ public partial class MainWindow : Window
         bool animate = vm.Options.Animations && WindowState != WindowState.Minimized;
         if (!animate) Scene.Source = WorkScene.Source = frames[0];
         pulse.Interval = TimeSpan.FromMilliseconds(vm.Busy ? 205 : 550);
-        if (vm.Busy || (animate && IsActive && Home.Visibility == Visibility.Visible && prompt == null)) pulse.Start();
+        if (vm.Busy || (animate && IsActive && (Home.IsVisible || LanguagePage.IsVisible) && prompt == null)) pulse.Start();
         else pulse.Stop();
     }
     void Screen(FrameworkElement page)
     {
-        foreach (var p in new FrameworkElement[] { Home, SettingsHost, ProgressPage, NotesView }) p.Visibility = p == page ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var p in new FrameworkElement[] { LanguagePage, Home, SettingsHost, ProgressPage, NotesView }) p.Visibility = p == page ? Visibility.Visible : Visibility.Collapsed;
         if (vm.Options.Animations)
         {
             var a = new DoubleAnimation(.68, 1, TimeSpan.FromMilliseconds(135)) { FillBehavior = FillBehavior.Stop };
@@ -184,6 +243,7 @@ public partial class MainWindow : Window
         {
             tick = (tick + 1) % 24;
             if (vm.Busy) WorkScene.Source = frames[p.Stage == 5 ? tick % 8 : tick % 2];
+            else if (LanguagePage.IsVisible) WelcomeScene.Source = frames[tick % 2];
             else Scene.Source = frames[tick % 2];
         }
         if (!vm.Busy) return;
@@ -194,18 +254,19 @@ public partial class MainWindow : Window
             {
                 var stage = stages[i];
                 stage.Visibility = i < firstStage ? Visibility.Collapsed : Visibility.Visible;
-                stage.Text = (i < p.Stage ? "✓   " : i == p.Stage ? "●   " : "○   ") + ProgressInfo.Stages[i];
+                stage.Text = (i < p.Stage ? "✓   " : i == p.Stage ? "●   " : "○   ") + ProgressInfo.StageName(i);
                 stage.Foreground = (Brush)FindResource(i < p.Stage ? "Mint" : i == p.Stage ? "Accent" : "Muted");
                 stage.FontWeight = i == p.Stage ? FontWeights.SemiBold : FontWeights.Normal;
             }
         }
         int percent = firstStage == 0 ? p.Percent : p.Stage > 8 ? 100 : p.Stage == 7 ? (int)(p.Fraction * 90) : 0;
         Percent.Text = firstStage == 0 || percent > 0 ? percent + "%" : ""; Meter.Value = percent;
-        if (NotesView.IsVisible) NotesProgress.Text = $"{ProgressInfo.Stages.ElementAtOrDefault(p.Stage) ?? "Finishing"}   {percent}%";
+        if (NotesView.IsVisible) NotesProgress.Text = $"{ProgressInfo.StageName(p.Stage)}   {percent}%";
         Detail.Text = p.Detail; Detail.ToolTip = p.Detail;
-        Rate.Text = p.Bytes > 0 ? $"{Format.Size(p.Bytes)}   ·   {Format.Size((long)p.Speed)}/s" : "";
-        Elapsed.Text = "Elapsed time   " + stopwatch.Elapsed.ToString(@"hh\:mm\:ss");
-        Remaining.Text = p.SecondsLeft is > 0 and < 86400 ? $"Estimated time left in this step   {TimeSpan.FromSeconds(p.SecondsLeft):hh\\:mm\\:ss}" : "Calculating remaining time...";
+        Rate.Text = p.Bytes > 0 ? $"{UiSize(p.Bytes)}   ·   {UiSize((long)p.Speed)}/s" : "";
+        Elapsed.Text = Tr("Elapsed", stopwatch.Elapsed.ToString(@"hh\:mm\:ss"));
+        Remaining.Text = p.SecondsLeft is > 0 and < 86400
+            ? Tr("Remaining", TimeSpan.FromSeconds(p.SecondsLeft).ToString(@"hh\:mm\:ss")) : Tr("Calculating");
     }
     async Task Guard(Func<Task> action)
     {
@@ -225,21 +286,22 @@ public partial class MainWindow : Window
         (string issue, string help) = ex switch
         {
             ForgeException a => (a.Message, a.Advice),
-            FileNotFoundException => ("A required file is missing.", "Locate Aseprite or run Repair installation in Settings."),
-            UnauthorizedAccessException => ("Windows denied access.", "Choose a writable folder and check file permissions."),
-            InvalidDataException => ("A file could not be verified.", "Check the selected path. Clear the download cache and retry if an archive is damaged."),
-            OperationCanceledException or TimeoutException => ("The request timed out.", "Check your connection or close unresponsive applications and retry."),
-            HttpRequestException => ("Could not reach the download server.", "Check your internet connection and GitHub availability."),
-            OutOfMemoryException => ("There is not enough memory.", "Close other applications, select Eco and retry."),
-            System.Text.Json.JsonException => ("A saved record is unreadable.", "Back up your SpriteForge settings and check the diagnostic logs."),
-            IOException a when (a.HResult & 65535) == 112 => ("The drive is full.", "Clear cached files or choose another drive."),
-            IOException => ("A file could not be read or written.", "Close Aseprite, check free space and make sure files are not locked."),
-            _ => ("SpriteForge could not finish this action.", "Review the details and the logs before trying again.")
+            FileNotFoundException => Error("FileMissing"),
+            UnauthorizedAccessException => Error("AccessDenied"),
+            InvalidDataException => Error("FileInvalid"),
+            OperationCanceledException or TimeoutException => Error("Timeout"),
+            HttpRequestException => Error("ServerDown"),
+            OutOfMemoryException => Error("OutOfMemory"),
+            System.Text.Json.JsonException => Error("Unreadable"),
+            IOException a when (a.HResult & 65535) == 112 => Error("DriveFull"),
+            IOException => Error("IOError"),
+            _ => Error("GenericError")
         };
-        var buttons = new List<string> { "Close", "Show Details", "Show Logs" };
+        static (string, string) Error(string key) => (Tr(key), Tr(key + "Help"));
+        var buttons = new List<string> { "Close", "ShowDetails", "ShowLogs" };
         if (retry != null && ex is not RestartRequired) buttons.Add("Retry");
-        string result = await Ask("Action interrupted", issue + "\n\n" + help, buttons.ToArray(), ex.ToString());
-        if (result == "Show Logs") SetLogs(true);
+        string result = await Ask(Tr("Interrupted"), issue + "\n\n" + help, buttons.ToArray(), ex.ToString());
+        if (result == "ShowLogs") SetLogs(true);
         if (result == "Retry" && retry != null) await Guard(retry);
     }
     Task<string> Ask(string title, string text, params string[] buttons) => Ask(title, text, buttons, null);
@@ -248,18 +310,18 @@ public partial class MainWindow : Window
         if (prompt != null) return "Cancel";
         prompt = new(TaskCreationOptions.RunContinuationsAsynchronously);
         PromptTitle.Text = title; PromptText.Text = text;
-        Consent.Visibility = buttons.Contains("Read EULA") ? Visibility.Visible : Visibility.Collapsed;
+        Consent.Visibility = buttons.Contains("ReadEula") ? Visibility.Visible : Visibility.Collapsed;
         ErrorData.Text = details ?? ""; ErrorData.Visibility = Visibility.Collapsed; DialogActions.Children.Clear();
         foreach (var name in buttons)
         {
-            var b = new Button { Content = name, Margin = new Thickness(5, 3, 0, 2), Padding = new Thickness(12, 5, 12, 8), MinHeight = 36 };
-            if (name is "Continue" or "Build Aseprite" or "Retry" or "OK" or "Resume" or "Update" or "Launch")
+            var b = new Button { Content = Tr(name), Tag = name, Margin = new Thickness(5, 3, 0, 2), Padding = new Thickness(12, 5, 12, 8), MinHeight = 36 };
+            if (name is "Continue" or "BuildAseprite" or "Retry" or "OK" or "Resume" or "Update" or "Launch")
                 b.Style = (Style)FindResource("Primary");
             if (name is "Uninstall" or "Remove") b.Background = new SolidColorBrush(Color.FromRgb(157, 58, 79));
             b.Click += (_, _) =>
             {
-                if (name == "Show Details") { ErrorData.Visibility = Visibility.Visible; PromptScroll.ScrollToEnd(); return; }
-                if (name == "Read EULA" && details != null) { OpenLink(details); return; }
+                if (name == "ShowDetails") { ErrorData.Visibility = Visibility.Visible; PromptScroll.ScrollToEnd(); return; }
+                if (name == "ReadEula" && details != null) { OpenLink(details); return; }
                 prompt?.TrySetResult(name);
             };
             DialogActions.Children.Add(b);
@@ -273,16 +335,16 @@ public partial class MainWindow : Window
     }
     void KeyPressed(object sender, KeyEventArgs e)
     {
-        if (e.Key != Key.Escape) return;
+        if (e.Key != Key.Escape || languageChoice != null) return;
         if (prompt != null) prompt.TrySetResult("Cancel");
         else if (logsOpen) SetLogs(false);
         else if (NotesView.IsVisible) BackFromNotes(this, new());
-        else if (!vm.Busy) Screen(Home);
+        else if (vm.Editable) Screen(Home);
     }
     void OnClosing(object? sender, CancelEventArgs e)
     {
         if (vm.Busy) { e.Cancel = true; closeWhenDone = true; prompt?.TrySetResult("Cancel"); CancelOperation(this, new()); }
-        else if (vm.Locked && !Body.IsEnabled) { e.Cancel = true; FooterHint.Text = "Finishing the current action…"; }
+        else if (vm.Locked && !Body.IsEnabled) { e.Cancel = true; FooterHint.Text = Tr("FinishingAction"); }
         else lifetime.Cancel();
     }
     void OnState(object? sender, EventArgs e)
@@ -323,14 +385,14 @@ public partial class MainWindow : Window
         else { MinHeight = Math.Min(MaxHeight, 525); if (WindowState == WindowState.Normal) Height = savedHeight; }
         LogPanel.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
         FitContent();
-        LogsLabel.Text = open ? "Hide Logs" : "Show Logs";
+        LogsLabel.Text = Tr(open ? "HideLogs" : "ShowLogs");
     }
     string ViewText() => string.Join(Environment.NewLine, lines);
     void CopyLogs(object s, RoutedEventArgs e) { if (lines.Count > 0) Clipboard.SetText(ViewText()); }
     void ClearLogs(object s, RoutedEventArgs e) => lines.Clear();
     void SaveLogs(object s, RoutedEventArgs e)
     {
-        var dialog = new SaveFileDialog { FileName = "SpriteForge.log", Filter = "Log file|*.log|Text file|*.txt" };
+        var dialog = new SaveFileDialog { FileName = "SpriteForge.log", Filter = Tr("LogFile") };
         if (dialog.ShowDialog(this) == true) File.WriteAllText(dialog.FileName, ViewText());
     }
 }

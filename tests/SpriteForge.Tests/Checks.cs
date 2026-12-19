@@ -91,6 +91,35 @@ internal static class Checks
         var options = Store.LoadSettings(log);
         Expect(!options.OptimizeCMake, "Standard CMake mode persists");
         Expect(options.Jobs == Math.Min(2, Environment.ProcessorCount) && options.KeepBuild && !options.Animations && options.Profile == "Eco", "Settings persistence");
+        File.WriteAllText(Paths.Config, """{"Profile":"Performance","Animations":false,"KeepBuild":true}""");
+        var previousSettings = Store.LoadSettings(log);
+        Expect(previousSettings.Language == null && previousSettings.Profile == "Performance" && previousSettings.KeepBuild && !previousSettings.Animations, "Upgrade keeps choices, asks for a language once");
+        previousSettings.Language = "fr";
+        Store.Write(Paths.Config, previousSettings);
+        Expect(Store.LoadSettings(log).Language == "fr", "French preference persists");
+        previousSettings.Language = "unknown";
+        Store.Write(Paths.Config, previousSettings);
+        Expect(Store.LoadSettings(log) is { Language: null, Profile: "Performance" }, "Unsupported language leaves other settings intact");
+        Localization.Select(null);
+        Expect(Localization.Current.Language == "en" && Localization.Tr("Install") == "Install Aseprite", "Default English on any system");
+        var resources = Localization.Resources;
+        var en = resources.GetResourceSet(System.Globalization.CultureInfo.InvariantCulture, true, false)!;
+        var fr = resources.GetResourceSet(System.Globalization.CultureInfo.GetCultureInfo("fr"), true, false)!;
+        var englishKeys = en.Cast<System.Collections.DictionaryEntry>().Select(x => (string)x.Key).ToHashSet();
+        Expect(englishKeys.Count > 0 && englishKeys.SetEquals(fr.Cast<System.Collections.DictionaryEntry>().Select(x => (string)x.Key)), "Matching English and French catalogs");
+        foreach (var resourceName in englishKeys)
+        {
+            string a = en.GetString(resourceName)!, b = fr.GetString(resourceName)!;
+            if (string.IsNullOrWhiteSpace(b) || System.Text.CompositeFormat.Parse(a).MinimumArgumentCount != System.Text.CompositeFormat.Parse(b).MinimumArgumentCount)
+                throw new InvalidOperationException("Bad translation or placeholders for " + resourceName);
+        }
+        Expect(true, $"All {englishKeys.Count} localized formats are valid");
+        Localization.Select("fr");
+        Expect(ProgressInfo.StageName(4) == "Configuration de CMake" && ProgressInfo.StageName(9) == "Finalisation", "Localized stages, including completion");
+        Expect(Localization.UiSize(1536) == "1,5 Kio" && Format.Size(1536) == "1.5 KiB", "Localized byte counts, unchanged diagnostic format");
+        Expect(ForgeException.Unsupported("test").Advice.Contains("Cherchez") && new RestartRequired().Message.Contains("redémarrer"), "Translated build error and restart advice");
+        Localization.Select("en");
+        Expect(ProgressInfo.StageName(4) == "Configuring CMake" && Localization.Tr("Launch") == "Launch Aseprite", "Live switch back to English");
         File.WriteAllText(Paths.Config, "{incomplete");
         Expect(Store.LoadSettings(log).Profile == "Balanced" && Directory.EnumerateFiles(Paths.Root, "*.invalid").Any(), "Corrupt settings archived");
         string steam = Path.Combine(Paths.Root, "steam"); Directory.CreateDirectory(Path.Combine(steam, "steamapps"));

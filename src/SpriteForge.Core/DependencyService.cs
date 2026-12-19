@@ -2,6 +2,8 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography.X509Certificates;
 
+using static SpriteForge.Core.Localization;
+
 namespace SpriteForge.Core;
 
 public sealed record BuildPlan(Recipe Recipe, ToolSet Tools, Asset[] Portable, int Jobs, long DownloadBytes, long Reserve)
@@ -10,12 +12,11 @@ public sealed record BuildPlan(Recipe Recipe, ToolSet Tools, Asset[] Portable, i
     {
         string missing = string.Join(", ", new[]{Tools.VisualStudio==null?"VS 2022 C++ Build Tools":null,!Tools.Sdk?"Windows SDK 26100":null,
             Tools.CMake==null?"CMake":null,Tools.Ninja==null?"Ninja":null}.OfType<string>());
-        return $"Aseprite {Recipe.Release.Number}  ·  Skia {Recipe.SkiaTag}  ·  {Jobs} jobs\n\n" +
-            (missing == "" ? "MSVC x64, Windows SDK, CMake and Ninja detected." : "Required tools to install\n" + missing) +
-            $"\n\nDownloads  ·  {Format.Size(DownloadBytes)}" + (Tools.NeedsVisualStudio ? " + Microsoft setup (several GB)" : "") +
-            $"\nEstimated disk space  ·  {Format.Size(Reserve)}\nInstall in  ·  {dest}\n\n" +
-            "Build for personal use only. Do not redistribute Aseprite." +
-            (Tools.NeedsVisualStudio ? " Microsoft setup will ask for approval. Keep it open until it finishes." : "");
+        return Tr("BuildPlan", Recipe.Release.Number, Recipe.SkiaTag, Jobs) + "\n\n" +
+            (missing == "" ? Tr("ToolsDetected") : Tr("ToolsNeeded", missing)) +
+            "\n\n" + Tr("Downloads", UiSize(DownloadBytes)) + (Tools.NeedsVisualStudio ? Tr("AdditionalTools") : "") +
+            "\n" + Tr("DiskSpace", UiSize(Reserve), dest) + "\n\n" + Tr("PersonalUse") +
+            (Tools.NeedsVisualStudio ? " " + Tr("SetupApproval") : "");
     }
 }
 public sealed class DependencyService(GitHubReleaseService api, ForgeLog log, Action<ProgressInfo> show)
@@ -24,17 +25,17 @@ public sealed class DependencyService(GitHubReleaseService api, ForgeLog log, Ac
     readonly DownloadService download = new(log, show);
     public async Task<BuildPlan> Check(Settings s, Installation? current, string? tag, CancellationToken ct)
     {
-        show(new(0, 0, "Contacting GitHub"));
+        show(new(0, 0, Tr("Contacting")));
         var r = tag == null ? await api.Latest(ct, useRecent: true) : await api.At(tag, ct);
         var dest = Paths.Destination(current?.Folder ?? s.Install);
         if (current != null) InstallationService.RequireOwner(current);
         else if (Directory.Exists(dest) && Directory.EnumerateFileSystemEntries(dest).Any())
-            throw new ForgeException("The selected directory is not empty.", "Choose an empty folder or locate an existing installation.");
-        if (Paths.Same(dest, s.Cache) || Paths.Below(dest, s.Cache)) throw new ForgeException("The cache overlaps the installation.", "Choose a separate download folder.");
+            throw new ForgeException(Tr("NotEmpty"), Tr("NotEmptyHelp"));
+        if (Paths.Same(dest, s.Cache) || Paths.Below(dest, s.Cache)) throw new ForgeException(Tr("CacheOverlap"), Tr("CacheOverlapHelp"));
         foreach (var dir in new[] { dest, Paths.Build, Paths.Temp, s.Cache }) Paths.Writable(dir);
-        show(new(0, 0, "Checking the release instructions"));
+        show(new(0, 0, Tr("CheckRecipe")));
         var recipe = await api.Resolve(r, ct);
-        show(new(0, 0, "Detecting Visual Studio, Windows SDK and tools"));
+        show(new(0, 0, Tr("DetectTools")));
         var tools = await ToolDetection.Detect(ct, s.PortableCMake);
         log.Info(tools.ToString());
         var portable = new List<Asset>();
@@ -46,8 +47,8 @@ public sealed class DependencyService(GitHubReleaseService api, ForgeLog log, Ac
         foreach (var drive in requirements.GroupBy(x => Path.GetPathRoot(x.dir)!, StringComparer.OrdinalIgnoreCase))
         {
             long need = drive.Sum(x => x.size);
-            if (new DriveInfo(drive.Key).AvailableFreeSpace < need) throw new ForgeException("Not enough disk space on " + drive.Key,
-                $"Free at least {Format.Size(need)} on this drive or change the location.");
+            if (new DriveInfo(drive.Key).AvailableFreeSpace < need) throw new ForgeException(Tr("SpaceLow", drive.Key),
+                Tr("SpaceHelp", UiSize(need)));
         }
         log.Info("Verified supported procedure for " + r.Tag + " / " + recipe.SkiaTag);
         return new(recipe, tools, portable.ToArray(), Parallelism.Jobs(s), bytes, requirements.Sum(x => x.size));
@@ -79,18 +80,18 @@ public sealed class DependencyService(GitHubReleaseService api, ForgeLog log, Ac
         }
         if (tools.NeedsVisualStudio || plan.Portable.Length > 0) tools = await ToolDetection.Detect(ct, s.PortableCMake);
         if (tools.NeedsVisualStudio || tools.CMake == null || tools.Ninja == null)
-            throw new ForgeException("Build tools are incomplete.", "Open Visual Studio Installer and check MSVC v143 x64 and Windows 11 SDK 26100. Check CMake and Ninja, then retry.");
+            throw new ForgeException(Tr("ToolsIncomplete"), Tr("ToolsIncompleteHelp"));
         show(new(2));
         string src = Path.Combine(work, "src");
         var zip = await Get(r.Source, 2);
-        show(new(2, 1, "Extracting source files"));
+        show(new(2, 1, Tr("ExtractSource")));
         Archives.Extract(zip, src, ct);
         string sk = File.ReadAllText(Path.Combine(src, "laf", "misc", "skia-tag.txt")).Trim();
         if (sk != r.SkiaTag || !File.Exists(Path.Combine(src, "EULA.txt"))) throw ForgeException.Unsupported("Archive does not match the reviewed release.");
         GitHubReleaseService.ValidateInstructions(File.ReadAllText(Path.Combine(src, "INSTALL.md")), sk);
         show(new(3));
         var skZip = await Get(r.Skia, 3);
-        show(new(3, 1, "Extracting Skia"));
+        show(new(3, 1, Tr("ExtractSkia")));
         Archives.Extract(skZip, Path.Combine(work, "skia"), ct);
         var bin = await new BuildService(log, show, s.OptimizeCMake).Compile(work, tools, Math.Min(plan.Jobs, Parallelism.Jobs(s)), ct);
         File.Copy(Path.Combine(src, "EULA.txt"), Path.Combine(bin, "EULA.txt"), true);
@@ -114,13 +115,13 @@ public sealed class DependencyService(GitHubReleaseService api, ForgeLog log, Ac
             foreach (string a in new[]{"--wait","--norestart","--add","Microsoft.VisualStudio.Workload.VCTools","--add",
                 "Microsoft.VisualStudio.Component.VC.Tools.x86.x64","--add","Microsoft.VisualStudio.Component.Windows11SDK.26100"}) psi.ArgumentList.Add(a);
             ct.ThrowIfCancellationRequested();
-            show(new(1, 0, "Complete Microsoft setup. To cancel setup, use its own window."));
+            show(new(1, 0, Tr("MicrosoftSetup")));
             using var setup = Process.Start(psi) ?? throw new IOException("Setup did not open.");
             // Never terminate an elevated installer while it is changing shared components.
             await setup.WaitForExitAsync();
             if (setup.ExitCode is 3010 or 1641) throw new RestartRequired();
             ct.ThrowIfCancellationRequested();
-            if (setup.ExitCode != 0) throw new ForgeException("Microsoft setup did not complete.", "Finish installation in Visual Studio Installer, restart if requested, then retry.", new IOException("Exit " + setup.ExitCode));
+            if (setup.ExitCode != 0) throw new ForgeException(Tr("SetupFailed"), Tr("SetupFailedHelp"), new IOException("Exit " + setup.ExitCode));
         }
         finally { Paths.RemoveWork(temp); }
     }
@@ -143,7 +144,7 @@ public static class Authenticode
             Marshal.StructureToPtr(info, ptr, false);
             var trust = new Trust { cb = (uint)Marshal.SizeOf<Trust>(), ui = 2, revocation = 1, choice = 1, info = ptr, flags = 0x80 };
             if (WinVerifyTrust(new IntPtr(-1), ref action, ref trust) != 0)
-                throw new ForgeException("The Microsoft installer signature is not trusted.", "Check your connection and Windows certificate updates, then retry.");
+                throw new ForgeException(Tr("SetupInvalid"), Tr("SetupInvalidHelp"));
             // The new loader handles certificate files but not embedded Authenticode signatures.
 #pragma warning disable SYSLIB0057
             using var cert = X509Certificate.CreateFromSignedFile(path);

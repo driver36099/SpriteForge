@@ -29,7 +29,9 @@ internal static class Program
         {
             try
             {
-                if (args.Length > 1 && args[1] == "notes") await Notes(args[2], args.Length > 3 ? args[3] : null);
+                if (args.Length < 2 || args[1] != "language") Store.Write(Paths.Config, new Settings { Language = "en" });
+                if (args.Length > 1 && args[1] == "language") await LanguageScreens();
+                else if (args.Length > 1 && args[1] == "notes") await Notes(args[2], args.Length > 3 ? args[3] : null);
                 else if (args.Length > 1 && args[1] == "launch") await LaunchOffline(args[2]);
                 else if (args.Length > 1 && args[1] == "update") await Update(args[2], args.Length > 3 ? args[3] : null);
                 else await Screens();
@@ -66,6 +68,154 @@ internal static class Program
         if (!b.IsEnabled) throw new Exception(handler + " is disabled.");
         b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
     }
+    static async Task LanguageScreens()
+    {
+        static void Check(bool ok, string description)
+        {
+            if (!ok) throw new InvalidOperationException(description);
+            Console.WriteLine("PASS  " + description);
+        }
+        static MainWindow Open()
+        {
+            var window = new MainWindow(_ => throw new System.Net.Http.HttpRequestException("Offline test"))
+            {
+                ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual,
+                Top = -3000, Left = -3000
+            };
+            window.Show();
+            return window;
+        }
+        var first = Open();
+        await Until(() => first.LanguagePage.IsVisible);
+        Check(first.IntroEnglish.IsChecked == true && first.ContinueButton.Content.ToString() == "Continue", "English preselected");
+        await Snap(first, "language-en");
+        first.IntroFrench.IsChecked = true;
+        await Until(() => first.ContinueButton.Content.ToString() == "Continuer", 20);
+        await Snap(first, "language-fr");
+        await Snap(first, "language-fr-144", 144);
+        Check(!File.Exists(Paths.Config), "Preview is not saved before confirmation");
+        first.Close();
+
+        File.WriteAllText(Paths.Config, """{"Animations":false,"Profile":"Eco","KeepBuild":true}""");
+        Store.Write(NotesPage.PathFor(1), new NotesPage([new("v1.3.18.7", new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), "Original release notes")], false, null));
+        var w = Open();
+        w.Width = w.MinWidth; w.Height = w.MinHeight;
+        var vm = (MainViewModel)w.DataContext;
+        await Until(() => w.LanguagePage.IsVisible);
+        Check(w.IntroEnglish.IsChecked == true, "No preference saved on close");
+        w.IntroFrench.IsChecked = true;
+        Click(w, "ContinueButton");
+        await Until(() => vm.Ready && vm.Network == "Offline");
+        Check(Store.Read<Settings>(Paths.Config) is { Language: "fr", Profile: "Eco", KeepBuild: true, Animations: false }, "Existing settings preserved after confirmation");
+        Check(vm.NetworkLabel == "Hors ligne" && w.LogsLabel.Text == "Afficher le journal", "French home and footer");
+        await Snap(w, "home-fr");
+        Click(w, "NewButton");
+        await Until(() => w.NotesDate.Text.Length > 0);
+        Check(w.NotesDate.Text.Contains("décembre") && w.NotesStatus.Text == "Notes enregistrées", "Localized notes and date");
+        Check(w.NotesBody.Children.Count == 1, "Cached release body shown");
+        await Snap(w, "notes-fr");
+        Click(w, "NotesBack");
+        // Exercise the real prompts and progress screen offline without a download or installation.
+        var release = new Release("v1.3.18.7", false, false, "Original release notes", []);
+        var source = new Asset("test", 1, "", null);
+        var plan = new BuildPlan(new(release, source, "m124-08a5439a6b", source), new(null, null, null, false),
+            [], 4, 120 * 1024 * 1024, 13L * 1024 * 1024 * 1024);
+        var review = w.ReviewBuild(plan, true);
+        await Until(() => w.Overlay.IsVisible);
+        await Snap(w, "review-fr");
+        Check(w.PromptText.Text.Contains("Nouveautés de la version") && w.PromptText.Text.Contains("13 Gio") && w.Consent.IsVisible,
+            "Translated summary, units and EULA notice");
+        var actions = w.DialogActions.Children.OfType<Button>().ToArray();
+        Check(actions[1].Content.ToString() == "Lire la licence" && actions[2].Content.ToString() == "Compiler Aseprite", "French consent controls");
+        actions[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Check(!await review && !File.Exists(Paths.Manifest), "French cancellation never starts installation");
+        vm.Latest = release;
+        vm.Current = new(Paths.DefaultInstall, "1.3.18.6", "v1.3.18.6", true, DateTimeOffset.UtcNow, [], []);
+        vm.Refresh();
+        await Snap(w, "update-fr");
+        Click(w, "SettingsButton");
+        await Snap(w, "managed-fr");
+        Click(w, "SettingsButton");
+        await w.Operation(Core.Localization.Tr("Updating"), 0, async _ =>
+        {
+            w.Report(new(4, 0, "CMake"));
+            await Until(() => w.Percent.Text == "25%");
+            await Snap(w, "progress-fr");
+            w.BuildNotes.Visibility = Visibility.Visible;
+            Click(w, "BuildNotes");
+            Check(w.NotesProgress.Text.Contains("Configuration de CMake") && w.NotesAction.Content.ToString() == "Retour au suivi",
+                "Localized stage and progress controls");
+            await Snap(w, "progress-notes-fr");
+            Click(w, "NotesAction");
+            vm.Current = null;
+        });
+        w.Close();
+
+        w = Open();
+        vm = (MainViewModel)w.DataContext;
+        await Until(() => vm.Ready && vm.Network == "Offline");
+        Check(!w.LanguagePage.IsVisible && vm.Options.Language == "fr" && vm.NetworkLabel == "Hors ligne", "Saved choice bypasses picker on restart");
+        w.Width = w.MinWidth; w.Height = w.MinHeight;
+        Click(w, "SettingsButton");
+        var settings = (SettingsView)w.SettingsHost.Content;
+        Check(settings.French.IsChecked == true && settings.Tabs.Children.Count == 4, "Four sections and French selected");
+        await Snap(w, "general-fr");
+        settings.ShowTab(1);
+        Check(settings.Eco.IsChecked == true && !settings.BuildOptions.IsExpanded && settings.Eco.Content.ToString() == "Éco", "Advanced settings start collapsed, persisted profile uses a stable identifier");
+        settings.Balanced.IsChecked = true;
+        Check(Store.Read<Settings>(Paths.Config) is { Profile: "Balanced", Jobs: 0 }, "French profile writes stable English identifier");
+        await Snap(w, "build-fr");
+        settings.BuildOptions.IsExpanded = true;
+        await Snap(w, "advanced-fr");
+        Check(settings.Scroll.ScrollableHeight < 2, "All build options fit the minimum window");
+        if (settings.FewerJobs.IsEnabled) Click(settings, "FewerJobs");
+        else if (settings.MoreJobs.IsEnabled) Click(settings, "MoreJobs");
+        if (settings.AutoJobs.IsEnabled) Click(settings, "AutoJobs");
+        Check(vm.Options.Jobs == 0, "Automatic parallelism restored");
+        settings.ShowTab(2);
+        await Until(() => settings.BuildSize.Text != "…");
+        Check(!settings.ClearBuild.IsEnabled && !settings.RemoveBackup.IsEnabled, "Empty cleanup actions disabled");
+        await Snap(w, "storage-fr");
+        settings.StorageOptions.IsExpanded = true;
+        settings.Scroll.ScrollToBottom();
+        await Snap(w, "cleanup-fr");
+        settings.ShowTab(3);
+        settings.Diagnostics.IsExpanded = true;
+        await Snap(w, "help-fr");
+        settings.About.IsExpanded = true;
+        settings.Scroll.ScrollToBottom();
+        await Snap(w, "about-fr");
+        Click(settings, "LicenseButton");
+        Check(w.PromptTitle.Text == "Licences", "French license dialog");
+        ((Button)w.DialogActions.Children[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await Until(() => !w.Overlay.IsVisible);
+        settings.ShowTab(0);
+        settings.English.IsChecked = true;
+        await Until(() => w.LogsLabel.Text == "Show Logs", 20);
+        Check(vm.NetworkLabel == "Offline" && Store.Read<Settings>(Paths.Config)!.Language == "en", "Live English switch and persistence");
+        await Snap(w, "general-en");
+        settings.French.IsChecked = true;
+        await Until(() => w.LogsLabel.Text == "Afficher le journal", 20);
+        Check(settings.Balanced.Content.ToString() == "Équilibré", "Hidden settings updated");
+        Click(settings, "BackButton");
+        Click(w, "LogButton");
+        Check(w.LogsLabel.Text == "Masquer le journal", "Logs toggle localized");
+        Click(w, "LogButton");
+        w.ReportFailure(new UnauthorizedAccessException("Test"));
+        await Until(() => w.Overlay.IsVisible);
+        Check(w.PromptTitle.Text == "Opération interrompue" && w.PromptText.Text.Contains("Windows a refusé"), "Localized error and instructions");
+        await Snap(w, "error-fr");
+        ((Button)w.DialogActions.Children[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await Until(() => !w.Overlay.IsVisible);
+        w.Close();
+        Store.Write(Paths.Config, new Settings());
+        var english = Open();
+        await Until(() => english.LanguagePage.IsVisible);
+        Click(english, "ContinueButton");
+        await Until(() => ((MainViewModel)english.DataContext).Ready);
+        Check(Store.Read<Settings>(Paths.Config)?.Language == "en", "Default English confirmation");
+        english.Close();
+    }
     static async Task Screens()
     {
         MainWindow w = new();
@@ -75,7 +225,8 @@ internal static class Program
         foreach (int dpi in new[] { 96, 120, 144, 192 }) await Snap(w, "home-" + dpi, dpi);
         Click(w, "SettingsButton");
         var settings = (SettingsView)((ContentControl)w.FindName("SettingsHost")).Content;
-        for (int i = 0; i < 5; i++) { settings.ShowTab(i); await Snap(w, "settings-" + i); }
+        for (int i = 0; i < 4; i++) { settings.ShowTab(i); await Snap(w, "settings-" + i); }
+        settings.About.IsExpanded = true;
         Click(settings, "LicenseButton");
         await Snap(w, "licenses");
         if (((TextBlock)w.FindName("PromptTitle")).Text != "Licenses") throw new InvalidOperationException("Licenses not loaded.");

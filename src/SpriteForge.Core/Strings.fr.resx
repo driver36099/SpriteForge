@@ -1,0 +1,338 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Settings" xml:space="preserve"><value>Paramètres</value></data>
+  <data name="LanguageTitle" xml:space="preserve"><value>Choisissez votre langue</value></data>
+  <data name="LanguageOther" xml:space="preserve"><value>Choose your language</value></data>
+  <data name="LanguageHint" xml:space="preserve"><value>Vous pourrez changer de langue dans les paramètres.</value></data>
+  <data name="Continue" xml:space="preserve"><value>Continuer</value></data>
+  <data name="Minimize" xml:space="preserve"><value>Réduire</value></data>
+  <data name="Maximize" xml:space="preserve"><value>Agrandir ou restaurer</value></data>
+  <data name="Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Connecting" xml:space="preserve"><value>Connexion en cours</value></data>
+  <data name="Online" xml:space="preserve"><value>En ligne</value></data>
+  <data name="Offline" xml:space="preserve"><value>Hors ligne</value></data>
+  <data name="GitHubUnavailable" xml:space="preserve"><value>GitHub indisponible</value></data>
+  <data name="NotInstalled" xml:space="preserve"><value>Non installé</value></data>
+  <data name="External" xml:space="preserve"><value>Installation externe</value></data>
+  <data name="InstallFolder" xml:space="preserve"><value>Dossier d’installation</value></data>
+  <data name="Looking" xml:space="preserve"><value>Recherche d’Aseprite</value></data>
+  <data name="RepairNeeded" xml:space="preserve"><value>Réparation nécessaire</value></data>
+  <data name="NotFound" xml:space="preserve"><value>Aseprite introuvable</value></data>
+  <data name="Available" xml:space="preserve"><value>Mise à jour disponible</value></data>
+  <data name="Installed" xml:space="preserve"><value>Installé</value></data>
+  <data name="UpToDate" xml:space="preserve"><value>Vous êtes à jour</value></data>
+  <data name="LookingInfo" xml:space="preserve"><value>Recherche sur ce PC et dans les bibliothèques Steam.</value></data>
+  <data name="MissingInfo" xml:space="preserve"><value>Des fichiers manquent. Réparez l’installation pour continuer.</value></data>
+  <data name="InstallInfo" xml:space="preserve"><value>Compilez Aseprite ou indiquez où il est déjà installé.</value></data>
+  <data name="ExternalInfo" xml:space="preserve"><value>Version {0}  ·  Utilisez la plateforme d’origine pour les mises à jour.</value></data>
+  <data name="Versions" xml:space="preserve"><value>Version installée   {0}&#10;Dernière version    {1}</value></data>
+  <data name="LocalVersion" xml:space="preserve"><value>Version installée   {0}&#10;Compilée sur ce PC.</value></data>
+  <data name="Repair" xml:space="preserve"><value>Réparer l’installation</value></data>
+  <data name="Install" xml:space="preserve"><value>Installer Aseprite</value></data>
+  <data name="UpdateNow" xml:space="preserve"><value>Mettre à jour</value></data>
+  <data name="Launch" xml:space="preserve"><value>Lancer Aseprite</value></data>
+  <data name="LaunchCurrent" xml:space="preserve"><value>Lancer la version actuelle</value></data>
+  <data name="LocateExisting" xml:space="preserve"><value>Localiser une installation existante</value></data>
+  <data name="LaterReminder" xml:space="preserve"><value>Rappel demain</value></data>
+  <data name="ChangeLocation" xml:space="preserve"><value>Changer de dossier</value></data>
+  <data name="BuildSettings" xml:space="preserve"><value>Compilation</value></data>
+  <data name="StableRelease" xml:space="preserve"><value>Version stable</value></data>
+  <data name="LatestStable" xml:space="preserve"><value>Dernière version stable</value></data>
+  <data name="LastKnown" xml:space="preserve"><value>Dernière version stable connue</value></data>
+  <data name="CheckInSettings" xml:space="preserve"><value>Cherchez une mise à jour dans les paramètres</value></data>
+  <data name="JobsLabel" xml:space="preserve"><value>Jusqu’à {0} processeurs logiques sur {1}, selon la mémoire disponible.</value></data>
+  <data name="WhatsNew" xml:space="preserve"><value>Nouveautés</value></data>
+  <data name="Installing" xml:space="preserve"><value>Installation d’Aseprite</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Back" xml:space="preserve"><value>Retour</value></data>
+  <data name="Releases" xml:space="preserve"><value>VERSIONS</value></data>
+  <data name="OlderReleases" xml:space="preserve"><value>Plus anciennes</value></data>
+  <data name="AsepriteReleases" xml:space="preserve"><value>Versions d’Aseprite</value></data>
+  <data name="GitHubLink" xml:space="preserve"><value>Voir sur GitHub</value></data>
+  <data name="AutoScroll" xml:space="preserve"><value>Défilement auto</value></data>
+  <data name="CopyLogs" xml:space="preserve"><value>Copier le journal</value></data>
+  <data name="SaveLogs" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="ClearView" xml:space="preserve"><value>Effacer l’affichage</value></data>
+  <data name="ShowLogs" xml:space="preserve"><value>Afficher le journal</value></data>
+  <data name="HideLogs" xml:space="preserve"><value>Masquer le journal</value></data>
+  <data name="Consent" xml:space="preserve"><value>Continuez uniquement si vous acceptez le contrat de licence d’Aseprite.</value></data>
+  <data name="CannotStart" xml:space="preserve"><value>Impossible de lancer SpriteForge. Vérifiez votre profil Windows et réessayez.</value></data>
+  <data name="ResumeQuestion" xml:space="preserve"><value>Reprendre l’installation ?</value></data>
+  <data name="ResumeInfo" xml:space="preserve"><value>Un redémarrage de Windows a interrompu la compilation. Continuer avec la version {0} ?</value></data>
+  <data name="Resume" xml:space="preserve"><value>Reprendre</value></data>
+  <data name="Later" xml:space="preserve"><value>Plus tard</value></data>
+  <data name="UpdateCheck" xml:space="preserve"><value>Recherche de mises à jour</value></data>
+  <data name="LatestVersion" xml:space="preserve"><value>Dernière version stable   {0}</value></data>
+  <data name="OK" xml:space="preserve"><value>OK</value></data>
+  <data name="StageSystem" xml:space="preserve"><value>Vérification de la configuration</value></data>
+  <data name="StageTools" xml:space="preserve"><value>Préparation des outils</value></data>
+  <data name="StageSource" xml:space="preserve"><value>Téléchargement des sources</value></data>
+  <data name="StageSkia" xml:space="preserve"><value>Préparation de Skia</value></data>
+  <data name="StageCMake" xml:space="preserve"><value>Configuration de CMake</value></data>
+  <data name="StageCompile" xml:space="preserve"><value>Compilation d’Aseprite</value></data>
+  <data name="StageVerifyBuild" xml:space="preserve"><value>Vérification de la compilation</value></data>
+  <data name="StageInstall" xml:space="preserve"><value>Installation d’Aseprite</value></data>
+  <data name="StageVerifyInstall" xml:space="preserve"><value>Vérification de l’installation</value></data>
+  <data name="Finishing" xml:space="preserve"><value>Finalisation</value></data>
+  <data name="Elapsed" xml:space="preserve"><value>Temps écoulé   {0}</value></data>
+  <data name="Remaining" xml:space="preserve"><value>Temps restant pour cette étape   {0}</value></data>
+  <data name="Calculating" xml:space="preserve"><value>Estimation du temps restant…</value></data>
+  <data name="FileMissing" xml:space="preserve"><value>Un fichier nécessaire est introuvable.</value></data>
+  <data name="FileMissingHelp" xml:space="preserve"><value>Localisez Aseprite ou lancez la réparation dans Paramètres → Aide.</value></data>
+  <data name="AccessDenied" xml:space="preserve"><value>Windows a refusé l’accès.</value></data>
+  <data name="AccessDeniedHelp" xml:space="preserve"><value>Choisissez un dossier accessible en écriture et vérifiez les autorisations.</value></data>
+  <data name="FileInvalid" xml:space="preserve"><value>Impossible de vérifier un fichier.</value></data>
+  <data name="FileInvalidHelp" xml:space="preserve"><value>Vérifiez le chemin choisi. Si une archive est endommagée, videz le cache des téléchargements et réessayez.</value></data>
+  <data name="Timeout" xml:space="preserve"><value>Le délai de réponse est dépassé.</value></data>
+  <data name="TimeoutHelp" xml:space="preserve"><value>Vérifiez votre connexion ou fermez les applications qui ne répondent plus, puis réessayez.</value></data>
+  <data name="ServerDown" xml:space="preserve"><value>Le serveur de téléchargement est inaccessible.</value></data>
+  <data name="ServerDownHelp" xml:space="preserve"><value>Vérifiez votre connexion Internet et la disponibilité de GitHub.</value></data>
+  <data name="OutOfMemory" xml:space="preserve"><value>La mémoire disponible est insuffisante.</value></data>
+  <data name="OutOfMemoryHelp" xml:space="preserve"><value>Fermez les autres applications, choisissez Éco et réessayez.</value></data>
+  <data name="Unreadable" xml:space="preserve"><value>Un fichier de configuration est illisible.</value></data>
+  <data name="UnreadableHelp" xml:space="preserve"><value>Sauvegardez vos paramètres SpriteForge et consultez les journaux de diagnostic.</value></data>
+  <data name="DriveFull" xml:space="preserve"><value>Le disque est plein.</value></data>
+  <data name="DriveFullHelp" xml:space="preserve"><value>Videz le cache ou choisissez un autre disque.</value></data>
+  <data name="IOError" xml:space="preserve"><value>Impossible de lire ou d’écrire un fichier.</value></data>
+  <data name="IOErrorHelp" xml:space="preserve"><value>Fermez Aseprite, vérifiez l’espace libre et assurez-vous que les fichiers ne sont pas verrouillés.</value></data>
+  <data name="GenericError" xml:space="preserve"><value>SpriteForge n’a pas pu terminer cette opération.</value></data>
+  <data name="GenericErrorHelp" xml:space="preserve"><value>Consultez les détails et le journal avant de réessayer.</value></data>
+  <data name="ShowDetails" xml:space="preserve"><value>Détails</value></data>
+  <data name="Retry" xml:space="preserve"><value>Réessayer</value></data>
+  <data name="Interrupted" xml:space="preserve"><value>Opération interrompue</value></data>
+  <data name="FinishingAction" xml:space="preserve"><value>Fin de l’opération en cours…</value></data>
+  <data name="LogFile" xml:space="preserve"><value>Journal|*.log|Fichier texte|*.txt</value></data>
+  <data name="NewIn" xml:space="preserve"><value>Nouveautés de la version {0}</value></data>
+  <data name="LauncherAvailable" xml:space="preserve"><value>Une mise à jour du lanceur est disponible.</value></data>
+  <data name="LoadingNotes" xml:space="preserve"><value>Chargement de l’historique…</value></data>
+  <data name="AvailableNotes" xml:space="preserve"><value>Historique indisponible · Notes enregistrées</value></data>
+  <data name="SavedNotes" xml:space="preserve"><value>Notes enregistrées</value></data>
+  <data name="OfficialNotes" xml:space="preserve"><value>Versions officielles d’Aseprite</value></data>
+  <data name="Latest" xml:space="preserve"><value>Dernière stable</value></data>
+  <data name="Building" xml:space="preserve"><value>Compilation</value></data>
+  <data name="Stable" xml:space="preserve"><value>Stable</value></data>
+  <data name="ShortDate" xml:space="preserve"><value>d MMM yyyy</value></data>
+  <data name="LongDate" xml:space="preserve"><value>d MMMM yyyy</value></data>
+  <data name="BackToProgress" xml:space="preserve"><value>Retour au suivi</value></data>
+  <data name="BackHome" xml:space="preserve"><value>Retour à l’accueil</value></data>
+  <data name="NoHistory" xml:space="preserve"><value>Aucune note enregistrée. Connectez-vous à Internet pour charger l’historique depuis GitHub.</value></data>
+  <data name="NoNotes" xml:space="preserve"><value>Aucune note pour cette version. Vous pouvez consulter la publication d’origine sur GitHub.</value></data>
+  <data name="MoreNotes" xml:space="preserve"><value>Consultez la suite des notes sur GitHub.</value></data>
+  <data name="Opening" xml:space="preserve"><value>Ouverture d’Aseprite…</value></data>
+  <data name="Tomorrow" xml:space="preserve"><value>Rappel prévu pour demain.</value></data>
+  <data name="Repairing" xml:space="preserve"><value>Réparation d’Aseprite</value></data>
+  <data name="Updating" xml:space="preserve"><value>Mise à jour d’Aseprite</value></data>
+  <data name="ReviewUpdate" xml:space="preserve"><value>Vérifier la mise à jour</value></data>
+  <data name="ReviewInstall" xml:space="preserve"><value>Vérifier l’installation</value></data>
+  <data name="ReadEula" xml:space="preserve"><value>Lire la licence</value></data>
+  <data name="BuildAseprite" xml:space="preserve"><value>Compiler Aseprite</value></data>
+  <data name="Done" xml:space="preserve"><value>Installation terminée.</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>Opération annulée.</value></data>
+  <data name="Stopping" xml:space="preserve"><value>Arrêt en cours…</value></data>
+  <data name="Verified" xml:space="preserve"><value>Installation vérifiée.</value></data>
+  <data name="Locate" xml:space="preserve"><value>Localiser Aseprite</value></data>
+  <data name="LocateHint" xml:space="preserve"><value>Choisissez le dossier d’installation ou sélectionnez directement aseprite.exe. SpriteForge laissera les fichiers externes intacts.</value></data>
+  <data name="ChooseFolder" xml:space="preserve"><value>Choisir un dossier</value></data>
+  <data name="ChooseFile" xml:space="preserve"><value>Choisir un fichier</value></data>
+  <data name="ExeFilter" xml:space="preserve"><value>Exécutable Aseprite|aseprite.exe</value></data>
+  <data name="PickEmpty" xml:space="preserve"><value>Choisissez un dossier vide pour installer Aseprite</value></data>
+  <data name="MoveTitle" xml:space="preserve"><value>Déplacer Aseprite ?</value></data>
+  <data name="MoveInfo" xml:space="preserve"><value>Déplacer les fichiers vérifiés de l’application vers&#10;{0}&#10;&#10;Vos fichiers personnels resteront dans le dossier d’origine.</value></data>
+  <data name="Moving" xml:space="preserve"><value>Déplacement d’Aseprite</value></data>
+  <data name="SavedFolder" xml:space="preserve"><value>Dossier enregistré.</value></data>
+  <data name="PickCache" xml:space="preserve"><value>Choisissez un dossier pour le cache des téléchargements</value></data>
+  <data name="ShortcutCreated" xml:space="preserve"><value>Raccourci créé.</value></data>
+  <data name="Verifying" xml:space="preserve"><value>Vérification d’Aseprite</value></data>
+  <data name="AllVerified" xml:space="preserve"><value>Tous les fichiers ont été vérifiés.</value></data>
+  <data name="ExternalVerified" xml:space="preserve"><value>L’exécutable et le dossier de données d’Aseprite ont été trouvés. Les fichiers externes sont en lecture seule.</value></data>
+  <data name="RestoreTitle" xml:space="preserve"><value>Restaurer Aseprite {0} ?</value></data>
+  <data name="RestoreInfo" xml:space="preserve"><value>SpriteForge vérifiera la sauvegarde avant de remplacer les fichiers d’Aseprite. Vos fichiers personnels seront conservés.</value></data>
+  <data name="Restoring" xml:space="preserve"><value>Restauration d’Aseprite</value></data>
+  <data name="Restored" xml:space="preserve"><value>Version précédente restaurée.</value></data>
+  <data name="ForgetTitle" xml:space="preserve"><value>Oublier cette installation ?</value></data>
+  <data name="ForgetInfo" xml:space="preserve"><value>SpriteForge oubliera cet emplacement. Aseprite et ses fichiers resteront sur le disque.</value></data>
+  <data name="Forget" xml:space="preserve"><value>Oublier</value></data>
+  <data name="UninstallTitle" xml:space="preserve"><value>Désinstaller Aseprite ?</value></data>
+  <data name="UninstallInfo" xml:space="preserve"><value>Supprimer {0} de fichiers vérifiés, la version précédente et les raccourcis créés par SpriteForge ?&#10;&#10;{1}&#10;&#10;Vos paramètres, projets, fichiers modifiés et outils partagés seront conservés.</value></data>
+  <data name="Uninstall" xml:space="preserve"><value>Désinstaller</value></data>
+  <data name="Uninstalled" xml:space="preserve"><value>Aseprite a été désinstallé.</value></data>
+  <data name="CleanupTitle" xml:space="preserve"><value>Nettoyer les téléchargements ?</value></data>
+  <data name="CleanupInfo" xml:space="preserve"><value>Les téléchargements et les fichiers de compilation sont stockés séparément. Vous pouvez consulter leur taille avant de les supprimer.</value></data>
+  <data name="KeepFiles" xml:space="preserve"><value>Conserver</value></data>
+  <data name="ReviewStorage" xml:space="preserve"><value>Voir le stockage</value></data>
+  <data name="Licenses" xml:space="preserve"><value>Licences</value></data>
+  <data name="Update" xml:space="preserve"><value>Mettre à jour</value></data>
+  <data name="ZipFilter" xml:space="preserve"><value>Archive ZIP|*.zip</value></data>
+  <data name="Exported" xml:space="preserve"><value>Journaux de diagnostic exportés.</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>Indisponible</value></data>
+  <data name="Storage" xml:space="preserve"><value>Stockage</value></data>
+  <data name="NothingToDelete" xml:space="preserve"><value>Aucun fichier à supprimer.</value></data>
+  <data name="ClearCacheTitle" xml:space="preserve"><value>Vider le cache des téléchargements ?</value></data>
+  <data name="ClearBuildTitle" xml:space="preserve"><value>Supprimer les fichiers de compilation ?</value></data>
+  <data name="ClearBackupTitle" xml:space="preserve"><value>Supprimer la version précédente ?</value></data>
+  <data name="ClearInfo" xml:space="preserve"><value>Cette opération libérera {0}. Votre installation actuelle restera en place.</value></data>
+  <data name="ClearBackupWarning" xml:space="preserve"><value>Vous ne pourrez plus restaurer cette version.</value></data>
+  <data name="Remove" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Unmanaged" xml:space="preserve"><value>SpriteForge ne gère pas cette copie.</value></data>
+  <data name="UnmanagedHelp" xml:space="preserve"><value>Localisez l’installation ou sélectionnez un dossier vide pour compiler une nouvelle copie.</value></data>
+  <data name="NoManifest" xml:space="preserve"><value>Les informations d’installation sont introuvables.</value></data>
+  <data name="NoManifestHelp" xml:space="preserve"><value>Rouvrez SpriteForge et localisez Aseprite.</value></data>
+  <data name="ManifestChanged" xml:space="preserve"><value>Les informations d’installation ont changé.</value></data>
+  <data name="ManifestChangedHelp" xml:space="preserve"><value>Rouvrez SpriteForge et vérifiez le dossier d’installation.</value></data>
+  <data name="Mismatch" xml:space="preserve"><value>Des fichiers d’Aseprite manquent ou ne correspondent pas à cette version.</value></data>
+  <data name="MismatchHelp" xml:space="preserve"><value>Réparez l’installation ou relancez la compilation à partir des sources vérifiées.</value></data>
+  <data name="VersionMismatch" xml:space="preserve"><value>Aseprite n’a pas indiqué la version attendue.</value></data>
+  <data name="VersionMismatchHelp" xml:space="preserve"><value>Consultez le journal et réparez l’installation.</value></data>
+  <data name="TargetNotEmpty" xml:space="preserve"><value>Le dossier de destination contient déjà des fichiers.</value></data>
+  <data name="TargetNotEmptyHelp" xml:space="preserve"><value>Choisissez un dossier vide réservé à Aseprite.</value></data>
+  <data name="BackupInvalid" xml:space="preserve"><value>La vérification de la sauvegarde a échoué.</value></data>
+  <data name="BackupInvalidHelp" xml:space="preserve"><value>Gardez la version actuelle ou réparez-la à partir des sources.</value></data>
+  <data name="InvalidFolder" xml:space="preserve"><value>Impossible d’utiliser ce dossier.</value></data>
+  <data name="InvalidFolderHelp" xml:space="preserve"><value>Choisissez un dossier vide en dehors de l’installation actuelle.</value></data>
+  <data name="ShortcutTaken" xml:space="preserve"><value>Un autre raccourci porte déjà ce nom.</value></data>
+  <data name="ShortcutTakenHelp" xml:space="preserve"><value>Renommez cet autre raccourci avant de réessayer.</value></data>
+  <data name="MsvcError" xml:space="preserve"><value>MSVC n’a pas pu initialiser l’environnement x64.</value></data>
+  <data name="MsvcErrorHelp" xml:space="preserve"><value>Réparez les outils C++ de Visual Studio 2022 et le SDK Windows 26100 avec Visual Studio Installer.</value></data>
+  <data name="CMakeTimeout" xml:space="preserve"><value>CMake n’a produit aucun message depuis dix minutes.</value></data>
+  <data name="CMakeTimeoutHelp" xml:space="preserve"><value>Vérifiez le journal et Visual Studio. Essayez la version portable de CMake dans les options avancées de compilation.</value></data>
+  <data name="CMakeError" xml:space="preserve"><value>Échec de la configuration de CMake.</value></data>
+  <data name="CMakeErrorHelp" xml:space="preserve"><value>Vérifiez MSVC, le SDK et Skia dans le journal. Dans les options avancées de compilation, désactivez les vérifications optimisées ou essayez CMake portable.</value></data>
+  <data name="NinjaError" xml:space="preserve"><value>Ninja n’a pas pu terminer la compilation d’Aseprite.</value></data>
+  <data name="NinjaErrorHelp" xml:space="preserve"><value>Consultez la première erreur du journal. En cas de manque de mémoire, choisissez Éco ou réduisez le nombre de tâches simultanées.</value></data>
+  <data name="Unsupported" xml:space="preserve"><value>Cette version utilise une autre méthode de compilation.</value></data>
+  <data name="UnsupportedHelp" xml:space="preserve"><value>Cherchez une nouvelle version de SpriteForge ou consultez les instructions de compilation officielles.</value></data>
+  <data name="Restart" xml:space="preserve"><value>Windows doit redémarrer.</value></data>
+  <data name="RestartHelp" xml:space="preserve"><value>Redémarrez Windows, puis rouvrez SpriteForge pour poursuivre l’installation.</value></data>
+  <data name="LocalFolder" xml:space="preserve"><value>Choisissez un dossier local.</value></data>
+  <data name="LocalFolderHelp" xml:space="preserve"><value>Sélectionnez un dossier dédié sur un disque accessible en écriture.</value></data>
+  <data name="Reserved" xml:space="preserve"><value>SpriteForge utilise déjà ce dossier.</value></data>
+  <data name="ReservedHelp" xml:space="preserve"><value>Choisissez un autre dossier pour l’installation.</value></data>
+  <data name="InvalidApp" xml:space="preserve"><value>Aucune installation valide d’Aseprite n’a été trouvée.</value></data>
+  <data name="InvalidAppHelp" xml:space="preserve"><value>Sélectionnez aseprite.exe ou son dossier. Le sous-dossier de données d’origine doit être présent.</value></data>
+  <data name="NoUpdater" xml:space="preserve"><value>Les mises à jour du lanceur ne sont pas configurées.</value></data>
+  <data name="NoUpdaterHelp" xml:space="preserve"><value>Le dépôt officiel ou la clé de signature du lanceur manque dans cette version.</value></data>
+  <data name="SignatureError" xml:space="preserve"><value>La signature de la mise à jour de SpriteForge est invalide.</value></data>
+  <data name="SignatureErrorHelp" xml:space="preserve"><value>La version actuelle a été conservée. Contactez l’éditeur.</value></data>
+  <data name="NotEmpty" xml:space="preserve"><value>Le dossier sélectionné contient déjà des fichiers.</value></data>
+  <data name="NotEmptyHelp" xml:space="preserve"><value>Choisissez un dossier vide ou localisez une installation existante.</value></data>
+  <data name="CacheOverlap" xml:space="preserve"><value>Le cache et l’installation se chevauchent.</value></data>
+  <data name="CacheOverlapHelp" xml:space="preserve"><value>Choisissez un dossier séparé pour les téléchargements.</value></data>
+  <data name="ToolsIncomplete" xml:space="preserve"><value>Les outils de compilation sont incomplets.</value></data>
+  <data name="ToolsIncompleteHelp" xml:space="preserve"><value>Vérifiez MSVC v143 x64 et le SDK Windows 11 26100 dans Visual Studio Installer. Vérifiez aussi CMake et Ninja avant de réessayer.</value></data>
+  <data name="SetupFailed" xml:space="preserve"><value>L’installation des outils Microsoft n’a pas abouti.</value></data>
+  <data name="SetupFailedHelp" xml:space="preserve"><value>Terminez l’installation dans Visual Studio Installer, redémarrez si nécessaire et réessayez.</value></data>
+  <data name="SetupInvalid" xml:space="preserve"><value>La signature de l’installateur Microsoft n’est pas approuvée.</value></data>
+  <data name="SetupInvalidHelp" xml:space="preserve"><value>Vérifiez votre connexion et les mises à jour des certificats Windows, puis réessayez.</value></data>
+  <data name="Running" xml:space="preserve"><value>Aseprite est ouvert.</value></data>
+  <data name="RunningHelp" xml:space="preserve"><value>Enregistrez votre travail, fermez Aseprite et réessayez.</value></data>
+  <data name="NoWindow" xml:space="preserve"><value>Aseprite n’a pas ouvert de fenêtre.</value></data>
+  <data name="NoWindowHelp" xml:space="preserve"><value>Vérifiez si une boîte de dialogue attend une réponse ou utilisez la vérification de l’installation.</value></data>
+  <data name="ExeChanged" xml:space="preserve"><value>Le fichier exécutable d’Aseprite a changé.</value></data>
+  <data name="ExeChangedHelp" xml:space="preserve"><value>Vérifiez ou réparez l’installation avant de lancer Aseprite.</value></data>
+  <data name="NewerInstalled" xml:space="preserve"><value>Une version plus récente est déjà installée.</value></data>
+  <data name="NewerInstalledHelp" xml:space="preserve"><value>Utilisez la restauration de la version précédente dans Paramètres → Aide.</value></data>
+  <data name="FilledFolder" xml:space="preserve"><value>Ce dossier contient déjà des fichiers.</value></data>
+  <data name="FilledFolderHelp" xml:space="preserve"><value>Créez un dossier pour Aseprite ou localisez une installation existante.</value></data>
+  <data name="Overlap" xml:space="preserve"><value>Ce dossier chevauche le cache.</value></data>
+  <data name="OverlapHelp" xml:space="preserve"><value>Choisissez un autre dossier.</value></data>
+  <data name="CacheConflict" xml:space="preserve"><value>Le cache chevauche un dossier de l’application.</value></data>
+  <data name="CacheConflictHelp" xml:space="preserve"><value>Choisissez un dossier local réservé au cache.</value></data>
+  <data name="CountRepair" xml:space="preserve"><value>Nombre de fichiers à réparer : {0}.</value></data>
+  <data name="CountRepairHelp" xml:space="preserve"><value>Lancez la réparation de l’installation pour récupérer ces fichiers.</value></data>
+  <data name="FileConflict" xml:space="preserve"><value>Un fichier personnel bloque l’opération.</value></data>
+  <data name="FileConflictHelp" xml:space="preserve"><value>Déplacez ce fichier hors du dossier d’installation et réessayez.&#10;{0}</value></data>
+  <data name="StartupFailed" xml:space="preserve"><value>Échec du test de démarrage de {0}.</value></data>
+  <data name="StartupHelp" xml:space="preserve"><value>Vérifiez l’installation et les composants Windows requis.</value></data>
+  <data name="SpaceLow" xml:space="preserve"><value>Espace insuffisant sur {0}</value></data>
+  <data name="SpaceHelp" xml:space="preserve"><value>Il faut au moins {0} d’espace libre sur ce disque. Libérez de l’espace ou choisissez un autre emplacement.</value></data>
+  <data name="RateLimit" xml:space="preserve"><value>GitHub limite les requêtes.</value></data>
+  <data name="RateHelp" xml:space="preserve"><value>Réessayez après {0:HH:mm:ss}. La version installée reste accessible.</value></data>
+  <data name="RecoveryCopy" xml:space="preserve"><value>Création d’une sauvegarde</value></data>
+  <data name="FileCount" xml:space="preserve"><value>{0} / {1} fichiers</value></data>
+  <data name="JobCount" xml:space="preserve"><value>{0:N0} / {1:N0} tâches</value></data>
+  <data name="Contacting" xml:space="preserve"><value>Connexion à GitHub</value></data>
+  <data name="CheckRecipe" xml:space="preserve"><value>Vérification des instructions de compilation</value></data>
+  <data name="DetectTools" xml:space="preserve"><value>Recherche de Visual Studio, du SDK et des outils</value></data>
+  <data name="ExtractSource" xml:space="preserve"><value>Extraction des sources</value></data>
+  <data name="ExtractSkia" xml:space="preserve"><value>Extraction de Skia</value></data>
+  <data name="MicrosoftSetup" xml:space="preserve"><value>Terminez ou annulez l’installation dans la fenêtre Microsoft.</value></data>
+  <data name="BuildPlan" xml:space="preserve"><value>Aseprite {0}  ·  Skia {1}  ·  {2} tâches</value></data>
+  <data name="ToolsDetected" xml:space="preserve"><value>MSVC x64, SDK Windows, CMake et Ninja détectés.</value></data>
+  <data name="ToolsNeeded" xml:space="preserve"><value>Outils à installer&#10;{0}</value></data>
+  <data name="Downloads" xml:space="preserve"><value>Téléchargements  ·  {0}</value></data>
+  <data name="AdditionalTools" xml:space="preserve"><value> + outils Microsoft (plusieurs Go)</value></data>
+  <data name="DiskSpace" xml:space="preserve"><value>Espace disque estimé  ·  {0}&#10;Destination  ·  {1}</value></data>
+  <data name="PersonalUse" xml:space="preserve"><value>Compilation réservée à un usage personnel. Ne redistribuez pas Aseprite.</value></data>
+  <data name="SetupApproval" xml:space="preserve"><value>L’installateur Microsoft demandera votre autorisation. Gardez-le ouvert jusqu’à la fin.</value></data>
+  <data name="General" xml:space="preserve"><value>Général</value></data>
+  <data name="Build" xml:space="preserve"><value>Compilation</value></data>
+  <data name="Help" xml:space="preserve"><value>Aide</value></data>
+  <data name="AutoSave" xml:space="preserve"><value>Enregistrement automatique</value></data>
+  <data name="Animations" xml:space="preserve"><value>Animer la forge</value></data>
+  <data name="ChooseLanguage" xml:space="preserve"><value>Langue du lanceur</value></data>
+  <data name="LanguageInfo" xml:space="preserve"><value>Ce réglage concerne uniquement SpriteForge.</value></data>
+  <data name="Change" xml:space="preserve"><value>Modifier</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Ouvrir</value></data>
+  <data name="Shortcuts" xml:space="preserve"><value>Créer des raccourcis Aseprite</value></data>
+  <data name="Desktop" xml:space="preserve"><value>Bureau</value></data>
+  <data name="StartMenu" xml:space="preserve"><value>Menu Démarrer</value></data>
+  <data name="Updates" xml:space="preserve"><value>Mises à jour d’Aseprite</value></data>
+  <data name="UpdatesHint" xml:space="preserve"><value>Recherche automatique au démarrage.</value></data>
+  <data name="CheckNow" xml:space="preserve"><value>Vérifier maintenant</value></data>
+  <data name="Speed" xml:space="preserve"><value>Vitesse de compilation</value></data>
+  <data name="Eco" xml:space="preserve"><value>Éco</value></data>
+  <data name="Balanced" xml:space="preserve"><value>Équilibré</value></data>
+  <data name="Performance" xml:space="preserve"><value>Performance</value></data>
+  <data name="EcoHint" xml:space="preserve"><value>Laissez des ressources aux autres applications pendant la compilation.</value></data>
+  <data name="BalancedHint" xml:space="preserve"><value>Un bon compromis entre rapidité de compilation et confort d’utilisation.</value></data>
+  <data name="PerformanceHint" xml:space="preserve"><value>Utilise plus de cœurs. Les autres applications peuvent ralentir.</value></data>
+  <data name="AdvancedBuild" xml:space="preserve"><value>Options avancées de compilation</value></data>
+  <data name="JobLimit" xml:space="preserve"><value>Tâches simultanées</value></data>
+  <data name="Fewer" xml:space="preserve"><value>Réduire le nombre de tâches</value></data>
+  <data name="More" xml:space="preserve"><value>Augmenter le nombre de tâches</value></data>
+  <data name="Automatic" xml:space="preserve"><value>Auto</value></data>
+  <data name="UseProfile" xml:space="preserve"><value>Revenir au réglage du profil</value></data>
+  <data name="ManualHint" xml:space="preserve"><value>Limite personnalisée. Choisissez Auto pour réutiliser le profil sélectionné.</value></data>
+  <data name="Optimize" xml:space="preserve"><value>Accélérer les vérifications de CMake</value></data>
+  <data name="OptimizeHint" xml:space="preserve"><value>Exécute les tests en parallèle. Désactivez cette option en cas d’erreur de CMake.</value></data>
+  <data name="Portable" xml:space="preserve"><value>Utiliser une version portable de CMake</value></data>
+  <data name="PortableHint" xml:space="preserve"><value>À essayer si la version de CMake installée sur ce PC échoue.</value></data>
+  <data name="DiskUsage" xml:space="preserve"><value>Espace occupé</value></data>
+  <data name="AppSize" xml:space="preserve"><value>Aseprite</value></data>
+  <data name="DownloadCache" xml:space="preserve"><value>Téléchargements</value></data>
+  <data name="BuildFiles" xml:space="preserve"><value>Fichiers de compilation</value></data>
+  <data name="Backup" xml:space="preserve"><value>Version précédente</value></data>
+  <data name="Clear" xml:space="preserve"><value>Vider</value></data>
+  <data name="ClearCache" xml:space="preserve"><value>Vider le cache des téléchargements</value></data>
+  <data name="ClearBuild" xml:space="preserve"><value>Supprimer les fichiers de compilation</value></data>
+  <data name="ClearBackup" xml:space="preserve"><value>Supprimer la version précédente</value></data>
+  <data name="CleanupHint" xml:space="preserve"><value>Le nettoyage préserve votre installation actuelle et vos projets.</value></data>
+  <data name="FileOptions" xml:space="preserve"><value>Cache et nettoyage automatique</value></data>
+  <data name="CacheFolder" xml:space="preserve"><value>Dossier des téléchargements</value></data>
+  <data name="KeepBuild" xml:space="preserve"><value>Conserver les fichiers de compilation pour réparer hors ligne</value></data>
+  <data name="KeepHint" xml:space="preserve"><value>Cette option peut utiliser plusieurs gigaoctets.</value></data>
+  <data name="KeepDownloads" xml:space="preserve"><value>Conserver les outils et les sources téléchargés</value></data>
+  <data name="CleanTemp" xml:space="preserve"><value>Supprimer les fichiers temporaires après l’installation</value></data>
+  <data name="Installation" xml:space="preserve"><value>Installation d’Aseprite</value></data>
+  <data name="ExternalHint" xml:space="preserve"><value>Les copies externes et Steam sont en lecture seule. Utilisez la plateforme d’origine pour les mettre à jour.</value></data>
+  <data name="LocateHintShort" xml:space="preserve"><value>Vous avez déjà Aseprite ? Sélectionnez son dossier ou son exécutable.</value></data>
+  <data name="VerifyHint" xml:space="preserve"><value>Vérifiez si des fichiers manquent ou sont endommagés avant de réparer.</value></data>
+  <data name="Verify" xml:space="preserve"><value>Vérifier les fichiers</value></data>
+  <data name="Restore" xml:space="preserve"><value>Restaurer la version précédente</value></data>
+  <data name="ForgetInstall" xml:space="preserve"><value>Oublier l’installation</value></data>
+  <data name="UninstallApp" xml:space="preserve"><value>Désinstaller Aseprite</value></data>
+  <data name="Diagnostics" xml:space="preserve"><value>Diagnostic et journaux</value></data>
+  <data name="OpenLogs" xml:space="preserve"><value>Ouvrir le dossier des journaux</value></data>
+  <data name="ExportLogs" xml:space="preserve"><value>Exporter les journaux</value></data>
+  <data name="LogsHint" xml:space="preserve"><value>Les journaux peuvent contenir des chemins personnels. Relisez-les avant de les partager.</value></data>
+  <data name="About" xml:space="preserve"><value>À propos de SpriteForge</value></data>
+  <data name="Independent" xml:space="preserve"><value>SpriteForge est indépendant d’Igara Studio. Aseprite est compilé sur votre PC pour votre usage personnel.</value></data>
+  <data name="Repository" xml:space="preserve"><value>Aseprite sur GitHub</value></data>
+  <data name="Eula" xml:space="preserve"><value>Licence d’Aseprite</value></data>
+  <data name="CheckLauncher" xml:space="preserve"><value>Vérifier les mises à jour de SpriteForge</value></data>
+  <data name="ManualUpdate" xml:space="preserve"><value>Dernière version de SpriteForge sur GitHub</value></data>
+</root>

@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using System.Text.RegularExpressions;
 
+using static SpriteForge.Core.Localization;
+
 namespace SpriteForge.Core;
 
 public sealed class BuildService(ForgeLog log, Action<ProgressInfo> show, bool optimizeCMake = true)
@@ -14,7 +16,7 @@ public sealed class BuildService(ForgeLog log, Action<ProgressInfo> show, bool o
             ["/d", "/u", "/v:off", "/c", "call", tools.Script, "-no_logo", "-arch=x64", "-host_arch=x64", "-winsdk=10.0.26100.0", "&&", "set"], cwd, ct,
             line => { int i = line.IndexOf('='); if (i > 0) vars[line[..i]] = line[(i + 1)..]; }, unicode: true);
         if (code != 0 || !vars.ContainsKey("VCToolsInstallDir") || !vars.ContainsKey("WindowsSdkDir") || vars.GetValueOrDefault("VSCMD_ARG_TGT_ARCH") != "x64")
-            throw new ForgeException("MSVC could not initialize the x64 environment.", "Repair Visual Studio 2022 C++ tools and Windows SDK 26100 in Visual Studio Installer.");
+            throw new ForgeException(Tr("MsvcError"), Tr("MsvcErrorHelp"));
         vars["PATH"] = Path.GetDirectoryName(tools.Ninja) + ";" + Path.GetDirectoryName(tools.CMake) + ";" + vars["PATH"];
         vars["CC"] = "cl.exe"; vars["CXX"] = "cl.exe"; vars["VSLANG"] = "1033";
         vars["NINJA_STATUS"] = "[%f/%t] ";
@@ -60,14 +62,14 @@ public sealed class BuildService(ForgeLog log, Action<ProgressInfo> show, bool o
         }
         catch (OperationCanceledException e) when (!ct.IsCancellationRequested)
         {
-            throw new ForgeException("CMake produced no output for ten minutes.", "Check the logs and Visual Studio installation, then try portable CMake in Build settings.", e);
+            throw new ForgeException(Tr("CMakeTimeout"), Tr("CMakeTimeoutHelp"), e);
         }
         finally
         {
             helpers.Cancel();
             await background;
         }
-        if (result != 0) throw new ForgeException("CMake configuration failed.", "Check MSVC, SDK and Skia in the logs. In Build settings, try disabling optimized checks or enabling portable CMake.");
+        if (result != 0) throw new ForgeException(Tr("CMakeError"), Tr("CMakeErrorHelp"));
         log.Success($"CMake completed in {clock.Elapsed.TotalSeconds:F1} s.");
         return env;
     }
@@ -86,10 +88,10 @@ public sealed class BuildService(ForgeLog log, Action<ProgressInfo> show, bool o
             if (Tasks(line) is (int n, int t))
             {
                 double eta = n > 10 && sw.Elapsed.TotalSeconds >= 8 ? sw.Elapsed.TotalSeconds * (t - n) / n : 0;
-                show(new(5, (double)n / t, $"{n:N0} / {t:N0} tasks", SecondsLeft: eta));
+                show(new(5, (double)n / t, Tr("JobCount", n, t), SecondsLeft: eta));
             }
         }, env);
-        if (result != 0) throw new ForgeException("Ninja could not finish compiling Aseprite.", "Review the first error in the logs. For memory errors, select Eco or reduce parallel jobs.");
+        if (result != 0) throw new ForgeException(Tr("NinjaError"), Tr("NinjaErrorHelp"));
         log.Success("Ninja completed in " + sw.Elapsed.ToString(@"hh\:mm\:ss"));
         return Path.Combine(build, "bin");
     }

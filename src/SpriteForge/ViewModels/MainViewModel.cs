@@ -1,13 +1,14 @@
 using SpriteForge.Core;
 using System.ComponentModel;
-using System.IO;
-using System.Windows;
+using static SpriteForge.Core.Localization;
 using System.Windows.Media;
 
 namespace SpriteForge.ViewModels;
 
 public sealed class MainViewModel : INotifyPropertyChanged
 {
+    public Localization Text => Localization.Current;
+    public string NetworkLabel => Tr(Network == "GitHub unavailable" ? "GitHubUnavailable" : Network);
     public Settings Options { get; set; } = new();
     public Installation? Current { get; set; }
     public Release? Latest { get; set; }
@@ -24,27 +25,27 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public bool Newer => Latest != null && Current != null && Release.Parse(Latest.Tag) > Release.Parse(Current.Version);
     public bool Offer => Managed && Newer && !Missing && Options.RemindAfter < DateTimeOffset.Now;
     public bool CanLocate => !Managed;
-    public string Version => Current?.Version ?? "Not installed";
+    public string Version => Current?.Version ?? Tr("NotInstalled");
     public string Folder => Current?.Folder ?? Options.Install;
-    public string FolderLabel => External ? "External installation" : "Installation directory";
-    public string Status => !Ready ? "Looking for Aseprite" : Missing ? "Installation needs repair" : !HasApp ? "Aseprite not detected" :
-        Newer ? "Update available" : External ? "External installation" : Latest == null || Network != "Online" ? "Installed" : "You're up to date";
-    public string Description => !Ready ? "Checking local folders and Steam libraries." : Missing ? "Some files are missing. Repair the installation to continue." :
-        !HasApp ? "Install Aseprite from source or locate an existing installation." :
-        External ? $"Installed version {Version}  ·  Managed outside SpriteForge. Use the original provider for updates." :
-        Newer ? $"Installed version   {Version}\nLatest version        {Latest!.Number}" : $"Installed version   {Version}\nBuilt locally from source.";
-    public string Primary => Missing ? "Repair Installation" : !HasApp ? "Install Aseprite" : Offer ? "Update Now" : "Launch Aseprite";
-    public string Second => Offer ? "Launch Current Version" : "Locate Existing Installation";
+    public string HelpHint => Tr(External ? "ExternalHint" : Managed ? "VerifyHint" : "LocateHintShort");
+    public string FolderLabel => Tr(External ? "External" : "InstallFolder");
+    public string Status => Tr(!Ready ? "Looking" : Missing ? "RepairNeeded" : !HasApp ? "NotFound" :
+        Newer ? "Available" : External ? "External" : Latest == null || Network != "Online" ? "Installed" : "UpToDate");
+    public string Description => !Ready ? Tr("LookingInfo") : Missing ? Tr("MissingInfo") :
+        !HasApp ? Tr("InstallInfo") : External ? Tr("ExternalInfo", Version) :
+        Newer ? Tr("Versions", Version, Latest!.Number) : Tr("LocalVersion", Version);
+    public string Primary => Tr(Missing ? "Repair" : !HasApp ? "Install" : Offer ? "UpdateNow" : "Launch");
+    public string Second => Tr(Offer ? "LaunchCurrent" : "LocateExisting");
     public bool ShowSecond => Offer || !HasApp;
     public string Icon => "/SpriteForge;component/Assets/Icons/" + (HasApp && !Missing && !Offer ? "play.png" : "download.png");
-    public string ReleaseTitle => Latest == null ? "Stable release" : $"Aseprite {Latest.Number}";
+    public string ReleaseTitle => Latest == null ? Tr("StableRelease") : $"Aseprite {Latest.Number}";
     public string Preview { get; set; } = "";
     public string ReleaseNote => Newer && Preview.Length > 0 ? Preview :
-        Network == "Online" ? "Latest stable release" : Latest != null ? "Last known stable release" : "Check for updates in Settings";
+        Tr(Network == "Online" ? "LatestStable" : Latest != null ? "LastKnown" : "CheckInSettings");
     public Brush StatusColor => Missing ? Brushes.LightCoral : !HasApp || Newer ? Brushes.SandyBrown : Brushes.MediumAquamarine;
     public Brush NetworkColor => Network == "Online" ? Brushes.MediumAquamarine : Network == "Connecting" ? Brushes.LightSlateGray : Brushes.SandyBrown;
     public string Launcher => "SpriteForge " + LauncherUpdateService.Version;
-    public string JobsLabel => $"Using up to {Parallelism.Jobs(Options)} of {Environment.ProcessorCount} logical processors, limited by available memory.";
+    public string JobsLabel => Tr("JobsLabel", Parallelism.Jobs(Options), Environment.ProcessorCount);
     public event PropertyChangedEventHandler? PropertyChanged;
     public void Refresh() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
 }

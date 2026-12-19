@@ -15,13 +15,13 @@
       <Border BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Background="#211E31">
         <DockPanel Margin="18,0,7,0">
           <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" WindowChrome.IsHitTestVisibleInChrome="True">
-            <Button x:Name="SettingsButton" Style="{StaticResource Flat}" Click="OpenSettings" IsEnabled="{Binding Editable}" Margin="0,0,14,0">
-              <StackPanel Orientation="Horizontal"><Image Source="Assets/Icons/settings.png" Margin="0,0,8,0"/><TextBlock Foreground="{StaticResource White}" Text="Settings"/></StackPanel>
+            <Button x:Name="SettingsButton" Visibility="{Binding Ready,Converter={StaticResource Visible}}" Style="{StaticResource Flat}" Click="OpenSettings" IsEnabled="{Binding Editable}" Margin="0,0,14,0">
+              <StackPanel Orientation="Horizontal"><Image Source="Assets/Icons/settings.png" Margin="0,0,8,0"/><TextBlock Foreground="{StaticResource White}" Text="{Binding Text[Settings]}"/></StackPanel>
             </Button>
-            <Border Width="1" Background="{StaticResource Line}" Height="21" Margin="0,0,7,0"/>
-            <Button Style="{StaticResource Flat}" Width="38" Height="34" AutomationProperties.Name="Minimize" Click="Minimize"><Image Source="Assets/Icons/min.png"/></Button>
-            <Button Style="{StaticResource Flat}" Width="38" Height="34" AutomationProperties.Name="Maximize or restore" Click="Maximize"><Image Source="Assets/Icons/max.png"/></Button>
-            <Button Style="{StaticResource Flat}" Width="38" Height="34" AutomationProperties.Name="Close" Click="CloseWindow"><Image Source="Assets/Icons/close.png"/></Button>
+            <Border Width="1" Visibility="{Binding Ready,Converter={StaticResource Visible}}" Background="{StaticResource Line}" Height="21" Margin="0,0,7,0"/>
+            <Button Style="{StaticResource Flat}" Width="38" Height="34" AutomationProperties.Name="{Binding Text[Minimize]}" Click="Minimize"><Image Source="Assets/Icons/min.png"/></Button>
+            <Button Style="{StaticResource Flat}" Width="38" Height="34" AutomationProperties.Name="{Binding Text[Maximize]}" Click="Maximize"><Image Source="Assets/Icons/max.png"/></Button>
+            <Button Style="{StaticResource Flat}" Width="38" Height="34" AutomationProperties.Name="{Binding Text[Close]}" Click="CloseWindow"><Image Source="Assets/Icons/close.png"/></Button>
           </StackPanel>
           <StackPanel Orientation="Horizontal">
             <Image Source="Assets/Icons/logo.png" Width="34" Height="34" Margin="0,0,10,0"/>
@@ -31,7 +31,50 @@
       </Border>
 
       <Grid Grid.Row="1" x:Name="Body">
-        <Grid x:Name="Home">
+        <Grid x:Name="LanguagePage" Visibility="Collapsed">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="*" MinHeight="173"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+          <Grid ClipToBounds="True">
+            <Image x:Name="WelcomeScene" Width="Auto" Height="Auto" Stretch="Fill" Source="Assets/Sprites/forge0.png"/>
+            <Border>
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                  <GradientStop Color="#E81F1B34" Offset="0"/>
+                  <GradientStop Color="#D81F1B34" Offset="0.34"/>
+                  <GradientStop Color="#001F1B34" Offset="0.65"/>
+                </LinearGradientBrush>
+              </Border.Background>
+            </Border>
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Left" Margin="34,0,0,0">
+              <Viewbox HorizontalAlignment="Left" Width="30" Height="30" Margin="2,0,0,7">
+                <Canvas Width="16" Height="16" RenderOptions.EdgeMode="Aliased">
+                  <Path Fill="{StaticResource Purple}" Data="M5,0 H11 V1 H13 V2 H14 V3 H15 V5 H16 V11 H15 V13 H14 V14 H13 V15 H11 V16 H5 V15 H3 V14 H2 V13 H1 V11 H0 V5 H1 V3 H2 V2 H3 V1 H5 Z"/>
+                  <Path Fill="#28213D" Data="M5,2 H6 V4 H5 V5 H2 V4 H3 V3 H5 Z M10,2 H11 V3 H13 V4 H14 V5 H11 V4 H10 Z M7,2 H9 V5 H7 Z M2,6 H4 V10 H2 Z M6,6 H10 V10 H6 Z M12,6 H14 V10 H12 Z M2,11 H5 V12 H6 V14 H5 V13 H3 V12 H2 Z M7,11 H9 V14 H7 Z M11,11 H14 V12 H13 V13 H11 V14 H10 V12 H11 Z"/>
+                </Canvas>
+              </Viewbox>
+              <TextBlock Text="{Binding Text[LanguageTitle]}" Style="{StaticResource Heading}" FontSize="40"/>
+              <TextBlock Text="{Binding Text[LanguageOther]}" Margin="2,4,0,0" FontSize="17" Foreground="{StaticResource Purple}"/>
+            </StackPanel>
+          </Grid>
+          <Border Grid.Row="1" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="34,23,34,22">
+            <StackPanel>
+              <UniformGrid Rows="1" KeyboardNavigation.TabNavigation="Once">
+                <RadioButton x:Name="IntroEnglish" Tag="en" GroupName="Intro" Content="English" Margin="0,0,6,0"
+                             Style="{StaticResource LanguageChoice}" Checked="PreviewLanguage"/>
+                <RadioButton x:Name="IntroFrench" Tag="fr" GroupName="Intro" Content="Français" Margin="6,0,0,0"
+                             Style="{StaticResource LanguageChoice}" Checked="PreviewLanguage"/>
+              </UniformGrid>
+              <DockPanel Margin="0,19,0,0">
+                <Button x:Name="ContinueButton" Style="{StaticResource Primary}" DockPanel.Dock="Right" MinWidth="155"
+                        IsDefault="True" Content="{Binding Text[Continue]}" Click="ConfirmLanguage"/>
+                <TextBlock Text="{Binding Text[LanguageHint]}" Style="{StaticResource Caption}" Margin="0,0,12,0" TextWrapping="Wrap"/>
+              </DockPanel>
+            </StackPanel>
+          </Border>
+        </Grid>
+        <Grid x:Name="Home" Visibility="Collapsed">
           <Grid.RowDefinitions><RowDefinition Height="*" MinHeight="245"/><RowDefinition Height="85"/><RowDefinition Height="80"/></Grid.RowDefinitions>
           <Grid Background="#1F1B34" ClipToBounds="True">
             <Image x:Name="Scene" Width="Auto" Height="Auto" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Stretch="Fill" Source="Assets/Sprites/forge0.png"/>
@@ -52,13 +95,13 @@
               <Button Style="{StaticResource Flat}" Padding="1,4" Click="Secondary" IsEnabled="{Binding Editable}">
                 <StackPanel Orientation="Horizontal"><Image Source="Assets/Icons/locate.png" Visibility="{Binding CanLocate,Converter={StaticResource Visible}}" Width="14" Height="14" Margin="0,0,8,0"/><TextBlock Text="{Binding Second}"/></StackPanel>
               </Button>
-              <Button Margin="9,0,0,0" Style="{StaticResource Flat}" Visibility="{Binding Offer,Converter={StaticResource Visible}}" Click="Later" Content="Remind Me Later" FontSize="12" Padding="4,2"/>
+              <Button Margin="9,0,0,0" Style="{StaticResource Flat}" Visibility="{Binding Offer,Converter={StaticResource Visible}}" Click="Later" Content="{Binding Text[LaterReminder]}" FontSize="12" Padding="4,2"/>
               </StackPanel>
             </StackPanel>
           </Grid>
           <Border Grid.Row="1" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Background="{StaticResource Panel}" Padding="30,0">
             <DockPanel>
-              <Button x:Name="ChangeButton" DockPanel.Dock="Right" Margin="14,0,0,0" IsEnabled="{Binding CanChange}" Click="ChangeInstall" Content="Change Install Location"/>
+              <Button x:Name="ChangeButton" DockPanel.Dock="Right" Margin="14,0,0,0" IsEnabled="{Binding CanChange}" Click="ChangeInstall" Content="{Binding Text[ChangeLocation]}"/>
               <Image Source="Assets/Icons/folder.png" Width="24" Height="24" Margin="1,0,16,0"/>
               <StackPanel VerticalAlignment="Center">
                 <TextBlock Text="{Binding FolderLabel}" FontWeight="SemiBold" FontSize="15"/>
@@ -70,10 +113,10 @@
             <DockPanel>
               <DockPanel DockPanel.Dock="Top"><Border Height="1" Background="{StaticResource Line}"/></DockPanel>
               <Button Style="{StaticResource Flat}" Click="OpenAdvanced" IsEnabled="{Binding Editable}" DockPanel.Dock="Right" Margin="9,0,0,0">
-                <StackPanel Orientation="Horizontal"><Image Source="Assets/Icons/advanced.png" Margin="0,0,8,0"/><TextBlock Text="Advanced"/></StackPanel>
+                <StackPanel Orientation="Horizontal"><Image Source="Assets/Icons/advanced.png" Margin="0,0,8,0"/><TextBlock Text="{Binding Text[BuildSettings]}"/></StackPanel>
               </Button>
               <Button Style="{StaticResource Flat}" Click="WhatsNew" x:Name="NewButton" DockPanel.Dock="Right" IsEnabled="{Binding Editable}" Margin="0,0,4,0">
-                <StackPanel Orientation="Horizontal"><Image Source="Assets/Icons/notes.png" Margin="0,0,8,0"/><TextBlock Text="What's New"/></StackPanel>
+                <StackPanel Orientation="Horizontal"><Image Source="Assets/Icons/notes.png" Margin="0,0,8,0"/><TextBlock Text="{Binding Text[WhatsNew]}"/></StackPanel>
               </Button>
               <Image Source="Assets/Icons/cube.png" Width="24" Height="24" Margin="1,0,16,0"/>
               <StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding ReleaseTitle}" FontWeight="SemiBold" FontSize="15"/>
@@ -86,7 +129,7 @@
           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
           <DockPanel>
             <TextBlock x:Name="Percent" DockPanel.Dock="Right" Foreground="{StaticResource Accent}" Style="{StaticResource Heading}" FontSize="40"/>
-            <TextBlock x:Name="OperationTitle" Text="Installing Aseprite" Style="{StaticResource Heading}"/>
+            <TextBlock x:Name="OperationTitle" Text="{Binding Text[Installing]}" Style="{StaticResource Heading}"/>
           </DockPanel>
           <Border Grid.Row="1" Background="#100F19" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="4" Margin="0,10,0,14">
             <p:PixelMeter x:Name="Meter" Height="17" RenderOptions.EdgeMode="Aliased"/>
@@ -94,38 +137,38 @@
           <Grid Grid.Row="2">
             <Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
             <StackPanel x:Name="StageList" VerticalAlignment="Center"/>
-            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0">
               <Border BorderBrush="#51496B" BorderThickness="2" Background="{StaticResource Panel}" MaxWidth="312" Height="148" ClipToBounds="True">
                 <Image Width="Auto" Height="Auto" x:Name="WorkScene" Stretch="UniformToFill" HorizontalAlignment="Right" Source="Assets/Sprites/forge0.png"/>
               </Border>
-              <TextBlock x:Name="Detail" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Purple}" Margin="0,9,0,2" FontWeight="SemiBold"/>
-              <TextBlock x:Name="Rate" Style="{StaticResource Caption}" HorizontalAlignment="Center"/>
+              <TextBlock x:Name="Detail" TextAlignment="Center" MaxHeight="42" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Purple}" Margin="0,9,0,2" FontWeight="SemiBold"/>
+              <TextBlock x:Name="Rate" TextTrimming="CharacterEllipsis" Style="{StaticResource Caption}" HorizontalAlignment="Center"/>
             </StackPanel>
           </Grid>
           <DockPanel Grid.Row="3" Margin="0,10,0,0">
-            <Button x:Name="CancelButton" DockPanel.Dock="Right" MinWidth="100" Click="CancelOperation" Content="Cancel"/>
+            <Button x:Name="CancelButton" DockPanel.Dock="Right" MinWidth="100" Click="CancelOperation" Content="{Binding Text[Cancel]}"/>
             <Button x:Name="BuildNotes" DockPanel.Dock="Right" Margin="0,0,16,0" Style="{StaticResource Flat}" Click="WhatsNew" Visibility="Collapsed">
-              <StackPanel Orientation="Horizontal"><Image Source="Assets/Icons/notes.png" Margin="0,0,8,0"/><TextBlock Text="What's New"/></StackPanel>
+              <StackPanel Orientation="Horizontal"><Image Source="Assets/Icons/notes.png" Margin="0,0,8,0"/><TextBlock Text="{Binding Text[WhatsNew]}"/></StackPanel>
             </Button>
-            <StackPanel VerticalAlignment="Center"><TextBlock x:Name="Elapsed"/><TextBlock x:Name="Remaining" Style="{StaticResource Caption}" Margin="0,2,0,0"/></StackPanel>
+            <StackPanel VerticalAlignment="Center"><TextBlock x:Name="Elapsed"/><TextBlock x:Name="Remaining" TextTrimming="CharacterEllipsis" Style="{StaticResource Caption}" Margin="0,2,0,0"/></StackPanel>
           </DockPanel>
         </Grid>
         <Grid x:Name="NotesView" Visibility="Collapsed" Margin="28,12,28,14">
           <Grid.RowDefinitions><RowDefinition Height="54"/><RowDefinition Height="*"/><RowDefinition Height="60"/></Grid.RowDefinitions>
           <DockPanel Margin="0,0,0,9">
             <Button x:Name="NotesBack" Style="{StaticResource Flat}" Click="BackFromNotes" Padding="4,5,9,5" Margin="0,0,14,0">
-              <StackPanel Orientation="Horizontal"><Image Source="Assets/Icons/back.png" Margin="0,0,7,0"/><TextBlock Text="Back"/></StackPanel>
+              <StackPanel Orientation="Horizontal"><Image Source="Assets/Icons/back.png" Margin="0,0,7,0"/><TextBlock Text="{Binding Text[Back]}"/></StackPanel>
             </Button>
-            <TextBlock Text="What's New" Style="{StaticResource Heading}"/>
+            <TextBlock Text="{Binding Text[WhatsNew]}" Style="{StaticResource Heading}"/>
             <TextBlock x:Name="NotesStatus" Style="{StaticResource Caption}" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis"/>
           </DockPanel>
           <Grid Grid.Row="1">
             <Grid.ColumnDefinitions><ColumnDefinition Width="160"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
             <DockPanel>
-              <TextBlock DockPanel.Dock="Top" Text="RELEASES" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Muted}" Margin="10,1,0,8"/>
-              <Button DockPanel.Dock="Bottom" x:Name="OlderNotes" Style="{StaticResource Flat}" Content="Older releases" Click="LoadOlder" Margin="0,4,0,0"/>
+              <TextBlock DockPanel.Dock="Top" Text="{Binding Text[Releases]}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Muted}" Margin="10,1,0,8"/>
+              <Button DockPanel.Dock="Bottom" x:Name="OlderNotes" Style="{StaticResource Flat}" Content="{Binding Text[OlderReleases]}" Click="LoadOlder" Margin="0,4,0,0"/>
               <ListBox x:Name="NoteVersions" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                       HorizontalContentAlignment="Stretch" SelectionChanged="ChooseNote" AutomationProperties.Name="Aseprite releases">
+                       HorizontalContentAlignment="Stretch" SelectionChanged="ChooseNote" AutomationProperties.Name="{Binding Text[AsepriteReleases]}">
                 <ListBox.ItemContainerStyle>
                   <Style TargetType="ListBoxItem">
                     <Setter Property="Cursor" Value="Hand"/>
@@ -164,11 +207,11 @@
           </Grid>
           <DockPanel Grid.Row="2" Margin="0,12,0,0">
             <Button x:Name="NotesLink" Style="{StaticResource Flat}" Click="ViewNoteOnline">
-              <StackPanel Orientation="Horizontal"><Image Source="Assets/Icons/link.png" Margin="0,0,8,0"/><TextBlock Text="View on GitHub"/></StackPanel>
+              <StackPanel Orientation="Horizontal"><Image Source="Assets/Icons/link.png" Margin="0,0,8,0"/><TextBlock Text="{Binding Text[GitHubLink]}"/></StackPanel>
             </Button>
             <Button x:Name="NotesAction" DockPanel.Dock="Right" Click="FromNotes" Style="{StaticResource Primary}" Margin="12,0,0,0"/>
-            <Button x:Name="NotesLaunch" DockPanel.Dock="Right" Click="LaunchFromNotes" Style="{StaticResource Flat}" Content="Launch Current Version"/>
-            <TextBlock x:Name="NotesProgress" HorizontalAlignment="Right" Foreground="{StaticResource Mint}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+            <Button x:Name="NotesLaunch" DockPanel.Dock="Right" Click="LaunchFromNotes" Style="{StaticResource Flat}" Content="{Binding Text[LaunchCurrent]}"/>
+            <TextBlock x:Name="NotesProgress" TextAlignment="Right" TextWrapping="Wrap" Foreground="{StaticResource Mint}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
           </DockPanel>
         </Grid>
         <ContentControl x:Name="SettingsHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Visibility="Collapsed"/>
@@ -177,11 +220,11 @@
       <Border Grid.Row="2" x:Name="LogPanel" Visibility="Collapsed" Height="193" Background="#13111F" Padding="18,8,18,10" BorderThickness="0,1,0,0" BorderBrush="{StaticResource Line}">
         <DockPanel>
           <DockPanel DockPanel.Dock="Top" Margin="0,0,0,5">
-            <CheckBox x:Name="Follow" Content="Auto Scroll" DockPanel.Dock="Right" FontSize="12" IsChecked="{Binding Options.AutoScroll}" Click="SaveOptions"/>
+            <CheckBox x:Name="Follow" Content="{Binding Text[AutoScroll]}" DockPanel.Dock="Right" FontSize="12" IsChecked="{Binding Options.AutoScroll}" Click="SaveOptions"/>
             <StackPanel Orientation="Horizontal">
-              <Button Style="{StaticResource Flat}" Click="CopyLogs" Content="Copy Logs"/>
-              <Button Style="{StaticResource Flat}" Click="SaveLogs" Content="Save Logs"/>
-              <Button Style="{StaticResource Flat}" Click="ClearLogs" Content="Clear View"/>
+              <Button Style="{StaticResource Flat}" Click="CopyLogs" Content="{Binding Text[CopyLogs]}"/>
+              <Button Style="{StaticResource Flat}" Click="SaveLogs" Content="{Binding Text[SaveLogs]}"/>
+              <Button Style="{StaticResource Flat}" Click="ClearLogs" Content="{Binding Text[ClearView]}"/>
             </StackPanel>
           </DockPanel>
           <ListBox x:Name="LogView" Background="Transparent" BorderThickness="0" FontFamily="Consolas" FontSize="12" ScrollViewer.HorizontalScrollBarVisibility="Auto" VirtualizingPanel.VirtualizationMode="Recycling">
@@ -193,13 +236,15 @@
       </Border>
       <Border Grid.Row="3" Background="#1A1728" BorderThickness="0,1,0,0" BorderBrush="{StaticResource Line}" Padding="23,0,20,0">
         <DockPanel>
-          <Button Style="{StaticResource Flat}" Click="ToggleLogs" x:Name="LogButton" DockPanel.Dock="Right">
-            <StackPanel Orientation="Horizontal"><Image Source="Assets/Icons/logs.png" Margin="0,0,8,0"/><TextBlock Text="Show Logs" x:Name="LogsLabel"/></StackPanel>
+          <Button Style="{StaticResource Flat}" Click="ToggleLogs" x:Name="LogButton" Visibility="{Binding Ready,Converter={StaticResource Visible}}" DockPanel.Dock="Right">
+            <StackPanel Orientation="Horizontal"><Image Source="Assets/Icons/logs.png" Margin="0,0,8,0"/><TextBlock Text="{Binding Text[ShowLogs]}" x:Name="LogsLabel"/></StackPanel>
           </Button>
           <StackPanel Orientation="Horizontal">
+            <StackPanel Orientation="Horizontal" Visibility="{Binding Ready,Converter={StaticResource Visible}}">
             <Border Background="{Binding NetworkColor}" Height="8" Width="8" Margin="0,0,8,0"/>
-            <TextBlock Text="{Binding Network}" Style="{StaticResource Caption}"/>
+            <TextBlock Text="{Binding NetworkLabel}" Style="{StaticResource Caption}"/>
             <Border Background="{StaticResource Line}" Width="1" Height="13" Margin="15,0"/>
+            </StackPanel>
             <TextBlock Text="{Binding Launcher}" Style="{StaticResource Caption}"/>
             <TextBlock Text="" x:Name="FooterHint" Foreground="{StaticResource Mint}" Margin="18,0,0,0" MaxWidth="310" TextTrimming="CharacterEllipsis" FontSize="12"/>
           </StackPanel>
@@ -211,7 +256,7 @@
             <TextBlock x:Name="PromptTitle" DockPanel.Dock="Top" Style="{StaticResource Heading}" FontSize="31" Margin="0,0,0,11" TextWrapping="Wrap"/>
             <WrapPanel DockPanel.Dock="Bottom" Margin="0,16,0,0" HorizontalAlignment="Right" x:Name="DialogActions"/>
             <TextBlock x:Name="Consent" DockPanel.Dock="Bottom" Visibility="Collapsed" Foreground="{StaticResource Accent}" Margin="0,10,0,0"
-                       TextWrapping="Wrap" Text="Continue only if you accept the Aseprite EULA."/>
+                       TextWrapping="Wrap" Text="{Binding Text[Consent]}"/>
             <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="270" x:Name="PromptScroll">
               <StackPanel>
                 <TextBlock x:Name="PromptText" Foreground="#E1DAF4" LineHeight="20" TextWrapping="Wrap" Margin="0,0,8,0"/>

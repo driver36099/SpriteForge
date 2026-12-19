@@ -33,7 +33,7 @@ public partial class App : Application
         {
             a.Handled = true;
             if (MainWindow is MainWindow m) m.ReportFailure(a.Exception);
-            else { MessageBox.Show("Could not start SpriteForge. Check your Windows profile and restart.", "SpriteForge"); Shutdown(1); }
+            else { MessageBox.Show(Core.Localization.Tr("CannotStart"), "SpriteForge"); Shutdown(1); }
         };
         var window = new MainWindow();
         MainWindow = window;

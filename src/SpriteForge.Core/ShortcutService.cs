@@ -1,5 +1,7 @@
 using System.Runtime.InteropServices;
 
+using static SpriteForge.Core.Localization;
+
 namespace SpriteForge.Core;
 
 public static class ShortcutService
@@ -14,7 +16,7 @@ public static class ShortcutService
         var links = Store.Read<Dictionary<string, string>>(FileName) ?? new();
         string path = PathFor(desktop);
         if (File.Exists(path) && links.GetValueOrDefault(path) != Paths.Hash(path))
-            throw new ForgeException("An unrelated shortcut already uses this name.", "Rename that shortcut first.");
+            throw new ForgeException(Tr("ShortcutTaken"), Tr("ShortcutTakenHelp"));
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")!)!;
         try

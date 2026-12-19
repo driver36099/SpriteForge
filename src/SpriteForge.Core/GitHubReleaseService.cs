@@ -4,6 +4,8 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
+using static SpriteForge.Core.Localization;
+
 namespace SpriteForge.Core;
 
 public sealed class GitHubReleaseService
@@ -60,8 +62,8 @@ public sealed class GitHubReleaseService
         }
         throw new HttpRequestException("Too many redirects.");
     }
-    static ForgeException Limited(long reset) => new("GitHub is limiting requests.",
-        $"Try again after {DateTimeOffset.FromUnixTimeSeconds(reset).LocalDateTime:HH:mm:ss}. You can still launch an installed copy.");
+    static ForgeException Limited(long reset) => new(Tr("RateLimit"),
+        Tr("RateHelp", DateTimeOffset.FromUnixTimeSeconds(reset).LocalDateTime));
     static async Task<string> Metadata(string url, CancellationToken ct, string? cache = null)
     {
         Cached? previous = null;

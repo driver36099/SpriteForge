@@ -3,6 +3,8 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Runtime.InteropServices;
 
+using static SpriteForge.Core.Localization;
+
 namespace SpriteForge.Core;
 
 public static class Processes
@@ -49,8 +51,8 @@ public static class Processes
             env = new() { { "ASEPRITE_USER_FOLDER", probe } };
         }
         int code = await Run(exe, args, Path.GetDirectoryName(exe)!, timeout.Token, s => sb.AppendLine(s), env);
-        if (code != 0) throw new ForgeException($"{Path.GetFileName(exe)} failed its startup check.",
-            "Verify the installation and required Windows components.", new IOException($"Exit code {code}. {sb}"));
+        if (code != 0) throw new ForgeException(Tr("StartupFailed", Path.GetFileName(exe)),
+            Tr("StartupHelp"), new IOException($"Exit code {code}. {sb}"));
         return sb.ToString().Trim();
     }
 
@@ -58,7 +60,7 @@ public static class Processes
     {
         var list = Process.GetProcessesByName("aseprite");
         foreach (var p in list) p.Dispose();
-        if (list.Length > 0) throw new ForgeException("Aseprite is running.", "Save your work, close Aseprite and try again.");
+        if (list.Length > 0) throw new ForgeException(Tr("Running"), Tr("RunningHelp"));
     }
     public static async Task Launch(Installation app)
     {
@@ -72,7 +74,7 @@ public static class Processes
             if (p.HasExited) break;
             if (p.MainWindowHandle != IntPtr.Zero && p.Responding) return;
         }
-        throw new ForgeException("Aseprite did not open a window.", "Check for a startup dialog or use Verify installation.");
+        throw new ForgeException(Tr("NoWindow"), Tr("NoWindowHelp"));
     }
 }
 

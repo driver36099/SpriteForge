@@ -1,5 +1,7 @@
 using System.Text.RegularExpressions;
 
+using static SpriteForge.Core.Localization;
+
 namespace SpriteForge.Core;
 
 public record Snapshot(string Work, Installation Saved)
@@ -22,7 +24,7 @@ public sealed class InstallationService(ForgeLog log, Action<ProgressInfo> show)
         if (!app.Managed || !Guid.TryParseExact(app.Id, "N", out _) || !Paths.Same(Paths.Destination(app.Folder), app.Folder)
             || !File.Exists(MarkerAt(app.Folder)) || File.ReadAllText(MarkerAt(app.Folder)) != app.Id
             || !app.Files.Any(f => f.Path.Equals("aseprite.exe", StringComparison.OrdinalIgnoreCase)))
-            throw new ForgeException("This copy is not managed by SpriteForge.", "Locate the installation or select an empty directory for a new build.");
+            throw new ForgeException(Tr("Unmanaged"), Tr("UnmanagedHelp"));
         Paths.CheckLinks(MarkerAt(app.Folder));
     }
     public static void EnsureCurrent(Installation? app)
@@ -37,10 +39,10 @@ public sealed class InstallationService(ForgeLog log, Action<ProgressInfo> show)
         if (app != null)
         {
             RequireOwner(app);
-            if (saved == null) throw new ForgeException("The installation record is missing.", "Reopen SpriteForge and locate the application.");
+            if (saved == null) throw new ForgeException(Tr("NoManifest"), Tr("NoManifestHelp"));
         }
         if (saved != null && (app == null || saved.Id != app.Id || !saved.Managed || !Paths.Same(app.Folder, saved.Folder)))
-            throw new ForgeException("The installation record has changed.", "Reopen SpriteForge and check the installation location.");
+            throw new ForgeException(Tr("ManifestChanged"), Tr("ManifestChangedHelp"));
     }
     public static bool Matches(string dir, FileEntry f)
     {
@@ -61,11 +63,11 @@ public sealed class InstallationService(ForgeLog log, Action<ProgressInfo> show)
         string exe = Path.Combine(folder, "aseprite.exe");
         if (InstallationDetection.VersionAt(exe) is not string v || Release.Parse(v) != Release.Parse(version) || !File.Exists(Path.Combine(folder, "icudtl.dat")) ||
             !File.Exists(Path.Combine(folder, @"data\extensions\aseprite-theme\package.json")))
-            throw new ForgeException("Aseprite files are missing or do not match the release.", "Repair the installation or rebuild from verified sources.");
+            throw new ForgeException(Tr("Mismatch"), Tr("MismatchHelp"));
         string stdout = await Processes.Capture(exe, ["--version"], ct);
         // Official stable source archives label locally built executables "-dev" in src/ver/CMakeLists.txt.
         if (!Regex.IsMatch(stdout, @"(?i)aseprite\s+v?" + Regex.Escape(version) + @"(?:-dev)?(?:\s|$)"))
-            throw new ForgeException("Aseprite did not report the expected version.", "Check the logs and repair the installation.", new IOException(stdout));
+            throw new ForgeException(Tr("VersionMismatch"), Tr("VersionMismatchHelp"), new IOException(stdout));
     }
     public async Task Verify(Installation app, CancellationToken ct)
     {
@@ -73,7 +75,7 @@ public sealed class InstallationService(ForgeLog log, Action<ProgressInfo> show)
         {
             RequireOwner(app);
             var damaged = Damaged(app, ct);
-            if (damaged.Length > 0) throw new ForgeException($"{damaged.Length} managed files need repair.", "Run Repair installation to recover these files.",
+            if (damaged.Length > 0) throw new ForgeException(Tr("CountRepair", damaged.Length), Tr("CountRepairHelp"),
                 new InvalidDataException(string.Join("\n", damaged.Select(f => f.Path))));
         }
         await Smoke(app.Folder, app.Version, ct);
@@ -155,16 +157,16 @@ public sealed class InstallationService(ForgeLog log, Action<ProgressInfo> show)
         if (old != null && (!Paths.Same(dest, old.Folder) || old.Id != next.Id)) throw new InvalidOperationException("Ownership changed.");
         Paths.Writable(dest);
         if (old == null && Directory.EnumerateFileSystemEntries(dest).Any())
-            throw new ForgeException("The target directory is not empty.", "Choose a dedicated empty folder.");
+            throw new ForgeException(Tr("TargetNotEmpty"), Tr("TargetNotEmptyHelp"));
         var known = (old?.Files ?? []).ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
         var desired = next.Files.ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
         foreach (var f in next.Files)
         {
             ct.ThrowIfCancellationRequested();
             if (!Matches(bin, f)) throw new InvalidDataException("Invalid build file: " + f.Path);
-            if (!known.ContainsKey(f.Path) && File.Exists(At(dest, f))) throw new ForgeException("A personal file is in the way.", "Move this file outside the installation and retry: " + f.Path);
+            if (!known.ContainsKey(f.Path) && File.Exists(At(dest, f))) throw new ForgeException(Tr("FileConflict"), Tr("FileConflictHelp", f.Path));
         }
-        show(new(7, 0, "Preparing a recovery copy"));
+        show(new(7, 0, Tr("RecoveryCopy")));
         Snapshot? undo = old == null ? null : Backup(old, ct);
         var original = undo?.Saved.Files.ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase) ?? new();
         bool intact = old != null && old.Files.All(f => original.GetValueOrDefault(f.Path) == f);
@@ -193,7 +195,7 @@ public sealed class InstallationService(ForgeLog log, Action<ProgressInfo> show)
                     }
                 }
                 if (current != f) CopyChecked(bin, dest, f, current != null);
-                show(new(7, (double)++i / next.Files.Length, $"{i} / {next.Files.Length} files"));
+                show(new(7, (double)++i / next.Files.Length, Tr("FileCount", i, next.Files.Length)));
             }
             foreach (var f in known.Values.Where(f => !desired.ContainsKey(f.Path) && Matches(dest, f))) File.Delete(At(dest, f));
             show(new(8));
@@ -256,7 +258,7 @@ public sealed class InstallationService(ForgeLog log, Action<ProgressInfo> show)
         RequireOwner(app);
         var snap = Previous(app) ?? throw new IOException("No backup.");
         if (snap.Saved.Files.Any(f => !Matches(snap.Bin, f)))
-            throw new ForgeException("The backup failed verification.", "Keep your current installation or repair it from source.");
+            throw new ForgeException(Tr("BackupInvalid"), Tr("BackupInvalidHelp"));
         await Smoke(snap.Bin, snap.Saved.Version, ct);
         var target = snap.Saved with { Folder = app.Folder };
         await Apply(app, target, snap.Bin, ct);
@@ -290,7 +292,7 @@ public sealed class InstallationService(ForgeLog log, Action<ProgressInfo> show)
         string target = Paths.Destination(destination);
         Paths.Writable(target);
         if (Paths.Below(app.Folder, target) || Directory.EnumerateFileSystemEntries(target).Any())
-            throw new ForgeException("The selected directory cannot be used.", "Choose an empty directory outside the current installation.");
+            throw new ForgeException(Tr("InvalidFolder"), Tr("InvalidFolderHelp"));
         var moved = app with { Folder = target };
         var copied = new List<FileEntry>();
         try

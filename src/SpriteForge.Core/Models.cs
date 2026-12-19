@@ -2,18 +2,22 @@ using System.Globalization;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
+using static SpriteForge.Core.Localization;
+
 namespace SpriteForge.Core;
 
 public class ForgeException(string message, string advice, Exception? inner = null) : Exception(message, inner)
 {
     public string Advice { get; } = advice;
-    public static ForgeException Unsupported(string reason) => new("This release needs a different build procedure.",
-        "Check for a newer SpriteForge release or read the official build instructions.", new InvalidDataException(reason));
+    public static ForgeException Unsupported(string reason) => new(Tr("Unsupported"),
+        Tr("UnsupportedHelp"), new InvalidDataException(reason));
 }
-public class RestartRequired() : ForgeException("Windows needs to restart.", "Restart Windows, then reopen SpriteForge to resume.");
+public class RestartRequired() : ForgeException(Tr("Restart"), Tr("RestartHelp"));
 
 public sealed class Settings
 {
+    // Null means the language has not been confirmed yet, including on upgrade.
+    public string? Language { get; set; }
     public string Install { get; set; } = Paths.DefaultInstall;
     public string Cache { get; set; } = Paths.DefaultCache;
     public string Profile { get; set; } = "Balanced";
@@ -65,17 +69,21 @@ public sealed record LogLine(DateTime Time, string Level, string Text)
 }
 public sealed record ProgressInfo(int Stage, double Fraction = 0, string Detail = "", long Bytes = 0, double Speed = 0, double SecondsLeft = 0)
 {
-    public static readonly string[] Stages = ["Checking system requirements", "Preparing build tools", "Downloading source code",
-        "Preparing Skia", "Configuring CMake", "Compiling Aseprite", "Verifying build", "Installing application", "Verifying installation"];
+    static readonly string[] StageKeys = ["StageSystem", "StageTools", "StageSource", "StageSkia",
+        "StageCMake", "StageCompile", "StageVerifyBuild", "StageInstall", "StageVerifyInstall"];
+    public static int StageCount => StageKeys.Length;
+    public static string StageName(int index) => Localization.Tr(index >= 0 && index < StageCount ? StageKeys[index] : "Finishing");
     static readonly int[] Weights = [0, 3, 10, 19, 25, 30, 93, 95, 98, 100];
-    public int Percent => Stage >= Stages.Length ? 100 : Weights[Stage] + (int)(Math.Clamp(Fraction, 0, 1) * (Weights[Stage + 1] - Weights[Stage]));
+    public int Percent => Stage >= StageCount ? 100 : Weights[Stage] + (int)(Math.Clamp(Fraction, 0, 1) * (Weights[Stage + 1] - Weights[Stage]));
 }
 public static class Format
 {
-    public static string Size(long bytes)
+    public static string Size(long bytes) => Size(bytes, CultureInfo.InvariantCulture);
+    internal static string Size(long bytes, CultureInfo culture)
     {
         double n = bytes; int unit = 0;
         while (n >= 1024 && unit < 4) { n /= 1024; unit++; }
-        return n.ToString("0.#", CultureInfo.InvariantCulture) + " " + new[] { "B", "KiB", "MiB", "GiB", "TiB" }[unit];
+        string[] units = culture.TwoLetterISOLanguageName == "fr" ? ["o", "Kio", "Mio", "Gio", "Tio"] : ["B", "KiB", "MiB", "GiB", "TiB"];
+        return n.ToString("0.#", culture) + " " + units[unit];
     }
 }

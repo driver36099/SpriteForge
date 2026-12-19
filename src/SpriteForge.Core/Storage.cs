@@ -2,6 +2,8 @@ using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text.Json;
 
+using static SpriteForge.Core.Localization;
+
 namespace SpriteForge.Core;
 
 public static class Paths
@@ -45,10 +47,10 @@ public static class Paths
     public static string Destination(string dir)
     {
         if (!Path.IsPathFullyQualified(dir) || dir.StartsWith('\\') || dir.Length < 4 || dir[1] != ':' || dir[2] != '\\')
-            throw new ForgeException("Choose a local folder.", "Select a dedicated folder on a writable drive.");
+            throw new ForgeException(Tr("LocalFolder"), Tr("LocalFolderHelp"));
         string dest = Safe(dir[..3], Path.TrimEndingDirectorySeparator(dir)[3..]);
         if (Same(dest, Root) || Below(dest, Root) || new[] { Build, Tools, Backups, Temp, Logs, DefaultCache }.Any(p => Same(p, dest) || Below(p, dest)))
-            throw new ForgeException("This folder is reserved by SpriteForge.", "Choose a separate installation folder.");
+            throw new ForgeException(Tr("Reserved"), Tr("ReservedHelp"));
         CheckLinks(dest);
         return dest;
     }
@@ -142,6 +144,7 @@ public static class Store
             var s = Read<Settings>(Paths.Config) ?? new();
             s.Install = Paths.Destination(s.Install);
             if (!Path.IsPathFullyQualified(s.Cache) || s.Cache.StartsWith('\\')) throw new InvalidDataException();
+            if (!Localization.Supported(s.Language)) s.Language = null;
             if (s.Profile is not ("Balanced" or "Eco" or "Performance")) s.Profile = "Balanced";
             s.Jobs = Math.Clamp(s.Jobs, 0, Environment.ProcessorCount);
             return s;

@@ -4,6 +4,8 @@ using System.Text;
 using System.Reflection;
 using System.Text.RegularExpressions;
 
+using static SpriteForge.Core.Localization;
+
 namespace SpriteForge.Core;
 
 public sealed class LauncherUpdateService(GitHubReleaseService api, ForgeLog log, Action<ProgressInfo> show)
@@ -15,7 +17,7 @@ public sealed class LauncherUpdateService(GitHubReleaseService api, ForgeLog log
     public static string Version => typeof(LauncherUpdateService).Assembly.GetName().Version!.ToString(3);
     public async Task<Release?> Check(CancellationToken ct)
     {
-        if (!Enabled) throw new ForgeException("Launcher updates are not configured.", "This build has no official SpriteForge repository or signing key.");
+        if (!Enabled) throw new ForgeException(Tr("NoUpdater"), Tr("NoUpdaterHelp"));
         var latest = await api.Latest(ct, Repository);
         return Release.Parse(latest.Tag) > Release.Parse(Version) ? latest : null;
     }
@@ -43,7 +45,7 @@ public sealed class LauncherUpdateService(GitHubReleaseService api, ForgeLog log
             await d.Download(exe, update, 1, ct);
             await d.Download(sig, update + ".sig", 1, ct);
             if (!Verify(update, release.Tag, File.ReadAllBytes(update + ".sig"), PublicKeyPem))
-                throw new ForgeException("SpriteForge update signature failed.", "The existing launcher was kept. Contact the publisher.");
+                throw new ForgeException(Tr("SignatureError"), Tr("SignatureErrorHelp"));
             ct.ThrowIfCancellationRequested();
             using var child = Process.Start(new ProcessStartInfo(update)
             {

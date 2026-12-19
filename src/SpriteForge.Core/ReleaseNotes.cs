@@ -69,7 +69,7 @@ public static class NoteFormatter
             yield return new(text, heading, bullet, nested);
             if (++rows == 400) break;
         }
-        if (rows == 400 || body.Length != markdown.Length) yield return new("Open the release on GitHub for the remaining notes.");
+        if (rows == 400 || body.Length != markdown.Length) yield return new(Localization.Tr("MoreNotes"));
     }
 
     public static string Preview(string? markdown, int count) =>

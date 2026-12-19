@@ -2,6 +2,8 @@ using Microsoft.Win32;
 using System.Diagnostics;
 using System.Text.RegularExpressions;
 
+using static SpriteForge.Core.Localization;
+
 namespace SpriteForge.Core;
 
 public static class InstallationDetection
@@ -22,7 +24,7 @@ public static class InstallationDetection
             string? version = VersionAt(exe);
             if (version != null) return new(Path.GetDirectoryName(Path.GetFullPath(exe))!, version, "v" + version, false, File.GetCreationTimeUtc(exe), [], []);
         }
-        throw new ForgeException("No valid Aseprite installation was found.", "Choose aseprite.exe or its folder, including the original data directory.");
+        throw new ForgeException(Tr("InvalidApp"), Tr("InvalidAppHelp"));
     }
     public static IEnumerable<string> SteamLibraries(string steam)
     {

@@ -1,4 +1,5 @@
 using Microsoft.Win32;
+using static SpriteForge.Core.Localization;
 using SpriteForge.Core;
 using System.Diagnostics;
 using System.IO;
@@ -29,7 +30,7 @@ public partial class MainWindow
     async Task Launch()
     {
         if (vm.Current is not { } current || vm.Locked || vm.Busy) return;
-        vm.Locked = true; vm.Refresh(); FooterHint.Text = "Opening Aseprite…";
+        vm.Locked = true; vm.Refresh(); FooterHint.Text = Tr("Opening");
         try
         {
             await Task.Run(async () =>
@@ -39,7 +40,7 @@ public partial class MainWindow
                 {
                     InstallationService.RequireOwner(current);
                     if (!InstallationService.Matches(current.Folder, current.Files.Single(f => f.Path.Equals("aseprite.exe", StringComparison.OrdinalIgnoreCase))))
-                        throw new ForgeException("The Aseprite executable has changed.", "Verify or repair your installation before launching.");
+                        throw new ForgeException(Tr("ExeChanged"), Tr("ExeChangedHelp"));
                 }
                 await Processes.Launch(current);
             });
@@ -51,27 +52,24 @@ public partial class MainWindow
     void Later(object sender, RoutedEventArgs e)
     {
         vm.Options.RemindAfter = DateTimeOffset.UtcNow.AddHours(24); Persist();
-        FooterHint.Text = "Reminder set for tomorrow.";
+        FooterHint.Text = Tr("Tomorrow");
     }
     async Task Build(string? requested = null)
     {
         if (vm.External || vm.Busy) return;
         var current = vm.Current;
         bool done = false;
-        await Operation(current == null ? "Installing Aseprite" : requested == current.Tag ? "Repairing Aseprite" : "Updating Aseprite", 0, async ct =>
+        await Operation(current == null ? Tr("Installing") : requested == current.Tag ? Tr("Repairing") : Tr("Updating"), 0, async ct =>
         {
             var service = new DependencyService(api, log, Report);
             var plan = await Task.Run(() => service.Check(vm.Options, current, requested, ct), ct);
             var r = plan.Recipe.Release;
-            if (current != null && Release.Parse(current.Version) > Release.Parse(r.Tag)) throw new ForgeException("A newer version is already installed.", "Use Restore previous version in Settings to roll back.");
+            if (current != null && Release.Parse(current.Version) > Release.Parse(r.Tag)) throw new ForgeException(Tr("NewerInstalled"), Tr("NewerInstalledHelp"));
             vm.Network = "Online"; if (requested == null) vm.Latest = r;
             UpdatePreview();
             bool updating = current != null && Release.Parse(current.Version) < Release.Parse(r.Tag);
             if (updating) _ = LoadNotes(1);
-            string preview = updating ? UpdateSummary(r) : "";
-            string answer = await Ask(updating ? "Review update" : "Review installation", preview + plan.Summary(vm.Folder),
-                ["Cancel", "Read EULA", "Build Aseprite"], "https://github.com/aseprite/aseprite/blob/" + r.Tag + "/EULA.txt");
-            if (answer != "Build Aseprite") return;
+            if (!await ReviewBuild(plan, updating)) return;
             buildRelease = r;
             BuildNotes.Visibility = Visibility.Visible;
             stopwatch.Restart();
@@ -109,25 +107,34 @@ public partial class MainWindow
         });
         if (done && !lifetime.IsCancellationRequested) ShowInstalled(current);
     }
+    internal async Task<bool> ReviewBuild(BuildPlan plan, bool updating)
+    {
+        var release = plan.Recipe.Release;
+        string preview = updating ? UpdateSummary(release) : "";
+        string answer = await Ask(Tr(updating ? "ReviewUpdate" : "ReviewInstall"), preview + plan.Summary(vm.Folder),
+            ["Cancel", "ReadEula", "BuildAseprite"], "https://github.com/aseprite/aseprite/blob/" + release.Tag + "/EULA.txt");
+        return answer == "BuildAseprite";
+    }
+
     internal void ShowInstalled(Installation? previous)
     {
         log.Success("Installed " + vm.Version);
-        FooterHint.Text = "Installation complete.";
+        FooterHint.Text = Tr("Done");
         if (previous != null && vm.Current != null && Release.Parse(previous.Version) < Release.Parse(vm.Version))
             ShowNotes(vm.Current.Tag);
         else Screen(Home);
     }
-    async Task Operation(string title, int stage, Func<CancellationToken, Task> run)
+    internal async Task Operation(string title, int stage, Func<CancellationToken, Task> run)
     {
         if (vm.Busy) return;
         vm.Busy = true; vm.Refresh(); operation = new CancellationTokenSource();
-        FooterHint.Text = ""; CancelButton.IsEnabled = true; CancelButton.Content = "Cancel";
+        FooterHint.Text = ""; CancelButton.IsEnabled = true; CancelButton.Content = Tr("Cancel");
         OperationTitle.Text = title; previousStep = -1; firstStage = stage;
         last = new(stage); stopwatch.Restart(); Screen(ProgressPage); Paint(); log.Info(title);
         try { await run(operation.Token); }
         catch (OperationCanceledException) when (operation.IsCancellationRequested)
         {
-            FooterHint.Text = "Operation cancelled."; log.Warn("Cancelled by user.");
+            FooterHint.Text = Tr("Cancelled"); log.Warn("Cancelled by user.");
         }
         finally
         {
@@ -140,7 +147,7 @@ public partial class MainWindow
     }
     void CancelOperation(object s, RoutedEventArgs e)
     {
-        CancelButton.Content = "Stopping…"; CancelButton.IsEnabled = false;
+        CancelButton.Content = Tr("Stopping"); CancelButton.IsEnabled = false;
         operation?.Cancel();
         log.Warn("Stopping. If Microsoft setup is open, close it from its own window.");
     }
@@ -148,26 +155,26 @@ public partial class MainWindow
     {
         if (vm.Current is not { Managed: true } app) return;
         bool resolved = false, finished = false;
-        await Operation("Repairing Aseprite", 6, async ct =>
+        await Operation(Tr("Repairing"), 6, async ct =>
         {
             resolved = await Task.Run(() => installs.RepairFromCache(app, ct), ct);
             finished = true;
         });
         if (!finished) return;
-        if (resolved) FooterHint.Text = "Installation verified.";
+        if (resolved) FooterHint.Text = Tr("Verified");
         else await Build(app.Tag);
     }
     async Task Locate()
     {
         if (vm.Managed) return;
-        string answer = await Ask("Locate Aseprite", "Choose the installation folder or select aseprite.exe directly. External files will remain read-only.", "Cancel", "Choose Folder", "Choose File");
+        string answer = await Ask(Tr("Locate"), Tr("LocateHint"), "Cancel", "ChooseFolder", "ChooseFile");
         string? path = null;
-        if (answer == "Choose File")
+        if (answer == "ChooseFile")
         {
-            var dialog = new OpenFileDialog { Title = "Locate Aseprite", Filter = "Aseprite executable|aseprite.exe" };
+            var dialog = new OpenFileDialog { Title = Tr("Locate"), Filter = Tr("ExeFilter") };
             if (dialog.ShowDialog(this) == true) path = dialog.FileName;
         }
-        else if (answer == "Choose Folder") path = Pick("Locate Aseprite", vm.Folder);
+        else if (answer == "ChooseFolder") path = Pick(Tr("Locate"), vm.Folder);
         if (path == null) return;
         var found = await Task.Run(() => InstallationDetection.Locate(path));
         Store.Write(Paths.Manifest, found); vm.Options.IgnoredPath = null;
@@ -183,19 +190,19 @@ public partial class MainWindow
     async Task ChangePath()
     {
         if (!vm.CanChange) return;
-        var picked = Pick("Choose an empty Aseprite installation directory", vm.Folder);
+        var picked = Pick(Tr("PickEmpty"), vm.Folder);
         if (picked == null || Paths.Same(picked, vm.Folder)) return;
         var dir = Paths.Destination(picked);
-        if (Directory.EnumerateFileSystemEntries(dir).Any()) throw new ForgeException("This folder is not empty.", "Create a new folder for Aseprite or use Locate Existing Installation.");
-        if (Paths.Same(dir, vm.Options.Cache) || Paths.Below(dir, vm.Options.Cache)) throw new ForgeException("This would overlap the cache.", "Select a separate folder.");
+        if (Directory.EnumerateFileSystemEntries(dir).Any()) throw new ForgeException(Tr("FilledFolder"), Tr("FilledFolderHelp"));
+        if (Paths.Same(dir, vm.Options.Cache) || Paths.Below(dir, vm.Options.Cache)) throw new ForgeException(Tr("Overlap"), Tr("OverlapHelp"));
         if (vm.Current is { Managed: true } old)
         {
-            if (await Ask("Move Aseprite?", "Move verified application files to\n" + dir + "\n\nPersonal files will remain in the original folder.", "Cancel", "Continue") != "Continue") return;
-            await Operation("Moving Aseprite", 7, async ct => vm.Current = await Task.Run(() => installs.Move(old, dir, ct), ct));
+            if (await Ask(Tr("MoveTitle"), Tr("MoveInfo", dir), "Cancel", "Continue") != "Continue") return;
+            await Operation(Tr("Moving"), 7, async ct => vm.Current = await Task.Run(() => installs.Move(old, dir, ct), ct));
             if (!Paths.Same(vm.Folder, dir)) return;
             ShortcutService.Remove(true, vm.Current);
         }
-        vm.Options.Install = dir; Persist(); FooterHint.Text = "Location saved.";
+        vm.Options.Install = dir; Persist(); FooterHint.Text = Tr("SavedFolder");
     }
     async void RunOption(string action)
     {
@@ -212,17 +219,17 @@ public partial class MainWindow
             case "open": OpenFolder(vm.Folder); break;
             case "change": await ChangePath(); break;
             case "cache":
-                if (Pick("Choose a download cache directory", vm.Options.Cache) is string cache)
+                if (Pick(Tr("PickCache"), vm.Options.Cache) is string cache)
                 {
                     if (Paths.Same(cache, vm.Folder) || Paths.Below(vm.Folder, cache) || Paths.Below(Paths.Build, cache) ||
-                        Paths.Same(cache, Paths.Build) || cache.StartsWith('\\')) throw new ForgeException("The cache location overlaps an application folder.", "Select a dedicated local folder.");
+                        Paths.Same(cache, Paths.Build) || cache.StartsWith('\\')) throw new ForgeException(Tr("CacheConflict"), Tr("CacheConflictHelp"));
                     Paths.Writable(cache);
-                    vm.Options.Cache = cache; Persist();
+                    vm.Options.Cache = cache; Persist(); await Sizes();
                 }
                 break;
             case "desktop":
             case "start":
-                if (app?.Managed == true) { ShortcutService.Create(app, action == "desktop"); FooterHint.Text = "Shortcut created."; }
+                if (app?.Managed == true) { ShortcutService.Create(app, action == "desktop"); FooterHint.Text = Tr("ShortcutCreated"); }
                 break;
             case "check": await CheckUpdates(true); break;
             case "locate": await Locate(); break;
@@ -230,22 +237,22 @@ public partial class MainWindow
                 if (app == null) break;
                 if (app.Managed)
                 {
-                    await Operation("Verifying Aseprite", 8, async ct => { await Task.Run(() => installs.Verify(app, ct), ct); FooterHint.Text = "All files verified."; });
+                    await Operation(Tr("Verifying"), 8, async ct => { await Task.Run(() => installs.Verify(app, ct), ct); FooterHint.Text = Tr("AllVerified"); });
                 }
                 else
                 {
                     await Task.Run(() => InstallationDetection.Locate(app.Exe));
-                    await Ask("External installation", "The Aseprite executable and data directory were found. External files are read-only.", "OK");
+                    await Ask(Tr("External"), Tr("ExternalVerified"), "OK");
                 }
                 break;
             case "restore":
                 if (app?.Managed == true && InstallationService.Previous(app) is { } previous &&
-                    await Ask("Restore Aseprite " + previous.Saved.Version + "?", "The backup will be verified before it replaces application files. Personal files will be kept.", "Cancel", "Continue") == "Continue")
-                    await Operation("Restoring Aseprite", 6, async ct => { vm.Current = await Task.Run(() => installs.Rollback(app, ct), ct); FooterHint.Text = "Previous version restored."; });
+                    await Ask(Tr("RestoreTitle", previous.Saved.Version), Tr("RestoreInfo"), "Cancel", "Continue") == "Continue")
+                    await Operation(Tr("Restoring"), 6, async ct => { vm.Current = await Task.Run(() => installs.Rollback(app, ct), ct); FooterHint.Text = Tr("Restored"); });
                 break;
             case "repair": await Repair(); break;
             case "forget":
-                if (vm.External && await Ask("Forget installation?", "SpriteForge will forget this location. Aseprite and all its files will stay on disk.", "Cancel", "Forget") == "Forget")
+                if (vm.External && await Ask(Tr("ForgetTitle"), Tr("ForgetInfo"), "Cancel", "Forget") == "Forget")
                 {
                     vm.Options.IgnoredPath = app!.Folder;
                     File.Delete(Paths.Manifest); vm.Current = null; Persist(); Screen(Home);
@@ -255,16 +262,17 @@ public partial class MainWindow
                 if (app?.Managed == true)
                 {
                     var bytes = await Task.Run(() => InstallationService.Reclaimable(app) + (InstallationService.Previous(app) is { } b ? Paths.Size(b.Work) : 0));
-                    if (await Ask("Uninstall Aseprite?", $"Remove {Format.Size(bytes)} of verified files, the previous version and SpriteForge shortcuts?\n\n{app.Folder}\n\nSettings, personal projects, modified files and shared tools will be kept.", "Cancel", "Uninstall") != "Uninstall") return;
+                    if (await Ask(Tr("UninstallTitle"), Tr("UninstallInfo", UiSize(bytes), app.Folder), "Cancel", "Uninstall") != "Uninstall") return;
                     await Exclusive(async () => { await Task.Run(() => installs.Uninstall(app)); vm.Current = null; ShortcutService.Remove(); });
-                    Screen(Home); FooterHint.Text = "Aseprite uninstalled.";
-                    if (await Ask("Clean up downloads?", "The download cache and build files are stored separately. You can review their sizes before removing them.", "Keep files", "Review storage") == "Review storage") ShowSettings(2);
+                    Screen(Home); FooterHint.Text = Tr("Uninstalled");
+                    if (await Ask(Tr("CleanupTitle"), Tr("CleanupInfo"), "KeepFiles", "ReviewStorage") == "ReviewStorage") ShowSettings(2);
                 }
                 break;
             case "logs": OpenFolder(Paths.Logs); break;
             case "export": await Export(); break;
             case "sizes": await Sizes(); break;
             case "clearcache": case "clearbuild": case "clearbackup": await Clean(action); break;
+            case "releases": OpenLink("https://github.com/driver36099/SpriteForge/releases/latest"); break;
             case "repository": OpenLink("https://github.com/aseprite/aseprite"); break;
             case "eula": OpenLink("https://github.com/aseprite/aseprite/blob/main/EULA.txt"); break;
             case "licenses":
@@ -274,12 +282,12 @@ public partial class MainWindow
                     using var reader = new StreamReader(asm.GetManifestResourceStream(asm.GetManifestResourceNames().Single(n => n.EndsWith(suffix)))!);
                     return reader.ReadToEnd();
                 }
-                await Ask("Licenses", string.Join("\n\n", new[] { "THIRD_PARTY_NOTICES.md", "OFL.txt", "Dotnet-MIT.txt", "WindowsDesktop-MIT.txt", "Dotnet-Third-Party.txt" }.Select(Read)), "OK");
+                await Ask(Tr("Licenses"), string.Join("\n\n", new[] { "THIRD_PARTY_NOTICES.md", "OFL.txt", "Dotnet-MIT.txt", "WindowsDesktop-MIT.txt", "Dotnet-Third-Party.txt" }.Select(Read)), "OK");
                 break;
             case "launcher":
                 var updater = new LauncherUpdateService(api, log, Report);
                 var release = await updater.Check(lifetime.Token);
-                if (release == null) await Ask("SpriteForge", "You're up to date", "OK");
+                if (release == null) await Ask("SpriteForge", Tr("UpToDate"), "OK");
                 else if (await Ask("SpriteForge " + release.Number, LauncherNotes(release), "Cancel", "Update") == "Update")
                 {
                     await Exclusive(() => Task.Run(() => updater.Start(release, lifetime.Token)));
@@ -301,7 +309,7 @@ public partial class MainWindow
     }
     async Task Export()
     {
-        var dialog = new SaveFileDialog { FileName = "SpriteForge-diagnostics.zip", Filter = "ZIP archive|*.zip" };
+        var dialog = new SaveFileDialog { FileName = "SpriteForge-diagnostics.zip", Filter = Tr("ZipFilter") };
         if (dialog.ShowDialog(this) != true) return;
         await Task.Run(() =>
         {
@@ -314,31 +322,36 @@ public partial class MainWindow
                 input.CopyTo(item);
             }
         });
-        FooterHint.Text = "Diagnostic logs exported.";
+        FooterHint.Text = Tr("Exported");
     }
     static long BuildBytes() => Paths.WorkFolders(Paths.Build).Sum(Paths.Size);
     static long DownloadBytes(string dir) => DownloadService.CacheFiles(dir).Sum(f => new FileInfo(f).Length);
+    int sizeRequest;
     async Task Sizes()
     {
+        int request = ++sizeRequest;
         var app = vm.Current; string cache = vm.Options.Cache;
-        settingsView.Sizes("…", "…", "…", "…", false);
         var backup = InstallationService.Previous(app);
-        if (settingsView.Active == 3) { settingsView.RollbackButton.IsEnabled = backup != null; return; }
+        settingsView.Sizes(null, null, null, null, backup != null);
+        if (settingsView.Active == 3) return;
         var data = await Task.Run(() =>
         {
-            string Size(Func<long> size) { try { return Format.Size(size()); } catch (Exception) { return "Unavailable"; } }
+            long Size(Func<long> size) { try { return size(); } catch (Exception) { return -1; } }
             return (installed: Size(() => app == null ? 0 : app.Managed ? app.Size : Paths.Size(app.Folder)), cache: Size(() => DownloadBytes(cache)),
                 build: Size(BuildBytes), backup: Size(() => backup == null ? 0 : Paths.Size(backup.Work)));
         });
-        settingsView.Sizes(data.installed, data.cache, data.build, data.backup, backup != null);
+        if (request == sizeRequest && !lifetime.IsCancellationRequested)
+            settingsView.Sizes(data.installed, data.cache, data.build, data.backup, backup != null);
     }
     async Task Clean(string action)
     {
         var app = vm.Current; string cache = vm.Options.Cache;
-        string name = action switch { "clearcache" => "download cache", "clearbuild" => "build files", _ => "previous version" };
+        string title = Tr(action switch { "clearcache" => "ClearCacheTitle", "clearbuild" => "ClearBuildTitle", _ => "ClearBackupTitle" });
         long bytes = await Task.Run(() => action switch { "clearcache" => DownloadBytes(cache), "clearbuild" => BuildBytes(), _ => InstallationService.Previous(app) is { } snap ? Paths.Size(snap.Work) : 0 });
-        if (bytes == 0) { await Ask("Storage", "There are no files to remove.", "OK"); return; }
-        if (await Ask("Remove " + name + "?", $"Free {Format.Size(bytes)}. This will remove the selected {name}. Your current installation will stay in place.", "Cancel", "Remove") != "Remove") return;
+        if (bytes == 0) { await Ask(Tr("Storage"), Tr("NothingToDelete"), "OK"); return; }
+        string message = Tr("ClearInfo", UiSize(bytes));
+        if (action == "clearbackup") message += "\n\n" + Tr("ClearBackupWarning");
+        if (await Ask(title, message, "Cancel", "Remove") != "Remove") return;
         await Exclusive(() => Task.Run(() =>
         {
             if (action == "clearcache") foreach (string f in DownloadService.CacheFiles(cache)) File.Delete(f);
