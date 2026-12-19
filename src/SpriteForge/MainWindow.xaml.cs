@@ -57,9 +57,14 @@ public partial class MainWindow : Window
     record DisplayLine(LogLine Entry, Brush Color) { public override string ToString() => Entry.ToString(); }
     readonly Func<CancellationToken, Task<Release>> checkRelease;
     public MainWindow() : this(null) { }
-    internal MainWindow(Func<CancellationToken, Task<Release>>? check)
+    internal MainWindow(Func<CancellationToken, Task<Release>>? check,
+        Func<CancellationToken, Task<Release?>>? launcherCheck = null)
     {
         checkRelease = check ?? (ct => api.Latest(ct));
+        // Use a separate client to keep the launcher's releases independent of Aseprite's cache.
+        checkLauncher = launcherCheck;
+        if (check == null)
+            checkLauncher = new LauncherUpdateService(new GitHubReleaseService(), log, _ => { }).Check;
         InitializeComponent();
         DataContext = vm;
         LogView.ItemsSource = lines;
@@ -72,8 +77,8 @@ public partial class MainWindow : Window
         }
         pulse.Tick += (_, _) => Paint();
         Activated += (_, _) => UpdatePulse();
-        Deactivated += (_, _) => UpdatePulse();
-        Closed += (_, _) => { pulse.Stop(); lifetime.Cancel(); log.Line -= OnLine; log.Dispose(); };
+        Deactivated += (_, _) => { Game?.Suspend(); UpdatePulse(); };
+        Closed += (_, _) => { EndGame(); pulse.Stop(); lifetime.Cancel(); log.Line -= OnLine; log.Dispose(); };
         MaxHeight = SystemParameters.WorkArea.Height;
         MinHeight = Math.Min(525, MaxHeight);
         MinWidth = Math.Min(718, SystemParameters.WorkArea.Width);
@@ -118,6 +123,7 @@ public partial class MainWindow : Window
         LogsLabel.Text = Tr(logsOpen ? "HideLogs" : "ShowLogs");
         FooterHint.Text = "";
         selectedNote = null;
+        RefreshLauncherNotice();
         loadedSettings?.RefreshLanguage();
     }
 
@@ -186,6 +192,8 @@ public partial class MainWindow : Window
         _ = CheckUpdates(false);
         if (vm.Options.ResumeTag is { } tag && await Ask(Tr("ResumeQuestion"), Tr("ResumeInfo", tag), "Resume", "Later") == "Resume")
             await Build(tag);
+        if (!lifetime.IsCancellationRequested && vm.Options.CheckLauncherUpdates && checkLauncher != null)
+            _ = CheckLauncher(false);
     }
     async Task CheckUpdates(bool manual)
     {
@@ -228,6 +236,7 @@ public partial class MainWindow : Window
     }
     void Screen(FrameworkElement page)
     {
+        if (page != ProgressPage) LeaveGame();
         foreach (var p in new FrameworkElement[] { LanguagePage, Home, SettingsHost, ProgressPage, NotesView }) p.Visibility = p == page ? Visibility.Visible : Visibility.Collapsed;
         if (vm.Options.Animations)
         {
@@ -242,11 +251,12 @@ public partial class MainWindow : Window
         if (vm.Options.Animations && WindowState != WindowState.Minimized && prompt == null)
         {
             tick = (tick + 1) % 24;
-            if (vm.Busy) WorkScene.Source = frames[p.Stage == 5 ? tick % 8 : tick % 2];
+            if (vm.Busy && !Playing) WorkScene.Source = frames[p.Stage == 5 ? tick % 8 : tick % 2];
             else if (LanguagePage.IsVisible) WelcomeScene.Source = frames[tick % 2];
             else Scene.Source = frames[tick % 2];
         }
         if (!vm.Busy) return;
+        UpdateGameOffer(p.Stage);
         if (previousStep != p.Stage)
         {
             previousStep = p.Stage;
@@ -308,6 +318,7 @@ public partial class MainWindow : Window
     async Task<string> Ask(string title, string text, string[] buttons, string? details)
     {
         if (prompt != null) return "Cancel";
+        Game?.Suspend();
         prompt = new(TaskCreationOptions.RunContinuationsAsynchronously);
         PromptTitle.Text = title; PromptText.Text = text;
         Consent.Visibility = buttons.Contains("ReadEula") ? Visibility.Visible : Visibility.Collapsed;
@@ -315,7 +326,7 @@ public partial class MainWindow : Window
         foreach (var name in buttons)
         {
             var b = new Button { Content = Tr(name), Tag = name, Margin = new Thickness(5, 3, 0, 2), Padding = new Thickness(12, 5, 12, 8), MinHeight = 36 };
-            if (name is "Continue" or "BuildAseprite" or "Retry" or "OK" or "Resume" or "Update" or "Launch")
+            if (name is "Continue" or "GitHubLink" or "UpdateLauncher" or "BuildAseprite" or "Retry" or "OK" or "Resume" or "Update" or "Launch")
                 b.Style = (Style)FindResource("Primary");
             if (name is "Uninstall" or "Remove") b.Background = new SolidColorBrush(Color.FromRgb(157, 58, 79));
             b.Click += (_, _) =>
@@ -336,7 +347,9 @@ public partial class MainWindow : Window
     void KeyPressed(object sender, KeyEventArgs e)
     {
         if (e.Key != Key.Escape || languageChoice != null) return;
-        if (prompt != null) prompt.TrySetResult("Cancel");
+        if (launcherDownload != null) CancelLauncher(sender, e);
+        else if (prompt != null) prompt.TrySetResult("Cancel");
+        else if (Playing) { LeaveGame(); e.Handled = true; }
         else if (logsOpen) SetLogs(false);
         else if (NotesView.IsVisible) BackFromNotes(this, new());
         else if (vm.Editable) Screen(Home);
@@ -350,6 +363,7 @@ public partial class MainWindow : Window
     void OnState(object? sender, EventArgs e)
     {
         if (Frame == null) return;
+        if (WindowState == WindowState.Minimized) Game?.Suspend();
         Frame.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
         UpdatePulse();
     }
@@ -376,6 +390,7 @@ public partial class MainWindow : Window
         logsOpen = open;
         if (open)
         {
+            Game?.Suspend();
             savedHeight = Height;
             LogPanel.Height = Math.Clamp(MaxHeight - 525, 115, 193);
             if (WindowState == WindowState.Normal) { Height = Math.Min(MaxHeight, Height + LogPanel.Height); Top = Math.Max(SystemParameters.WorkArea.Top, Math.Min(Top, SystemParameters.WorkArea.Bottom - Height)); }

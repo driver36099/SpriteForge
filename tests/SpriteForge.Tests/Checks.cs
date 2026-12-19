@@ -1,4 +1,5 @@
 using SpriteForge.Core;
+using SpriteForge.Core.Games;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
@@ -146,11 +147,76 @@ internal static class Checks
         File.WriteAllText(exe, "locally modified");
         service.Uninstall(old);
         Expect(File.ReadAllText(exe) == "locally modified" && File.Exists(personal), "Uninstall skips modified and personal files");
+        var run = new EmberRun(new Random(5));
+        run.Act();
+        for (int i = 0; i < 13; i++) run.Advance(1.0 / 30);
+        Expect(run.Lift > 33 && run.Airborne, "Jump reaches its apex");
+        run.Act();
+        for (int i = 0; i < 15; i++) run.Advance(1.0 / 30);
+        Expect(!run.Airborne && run.Lift == 0, "No double jump");
+        run.Pause();
+        var beforePause = run.Distance;
+        run.Advance(4);
+        Expect(run.State == RunState.Paused && run.Distance == beforePause, "Paused world does not move");
+        run.Act();
+        run.Advance(10);
+        Expect(run.Distance - beforePause < 10, "A delayed UI tick cannot skip crystals");
+        for (int i = 0; i < 120; i++) run.Advance(1.0 / 30);
+        Expect(run.State == RunState.Over, "Missed crystal ends only the game");
+        run.Act();
+        Expect(run.State == RunState.Running && run.Score == 0 && run.Distance == 0, "One input restarts a round");
+        for (int i = 0; i < 30 * 600; i++)
+        {
+            var upcoming = run.Course.First(c => c.X >= EmberRun.PlayerX);
+            if (!run.Airborne && (upcoming.X - EmberRun.PlayerX) / run.Speed <= EmberRun.JumpSeconds / 2)
+                run.Act();
+            run.Advance(1.0 / 30);
+            if (run.State == RunState.Over || run.Course.Count > 6) throw new Exception("Invalid course at " + run.Seconds);
+        }
+        Expect(run.Score > 5000 && run.Score == run.Best, "Ten simulated minutes at rising speed, with stars collected");
+        int best = run.Best;
+        for (int i = 0; i < 120; i++) run.Advance(1.0 / 30);
+        run.Act();
+        Expect(run.Best >= best && run.Score == 0, "Best score survives a retry");
+        var publisher = LauncherUpdateService.Repository;
+        var futureTag = "v99.1.0";
+        Asset UpdateAsset(string name) => new(name, 384, $"https://github.com/{publisher}/releases/download/{futureTag}/{name}", null);
+        var future = R(futureTag) with { Assets = [UpdateAsset("SpriteForge.exe"), UpdateAsset("SpriteForge.exe.sig")] };
+        Expect(JsonSerializer.Deserialize<Settings>("{}") is { CheckLauncherUpdates: true, InstallLauncherUpdates: false },
+            "Existing users choose whether to enable automatic restarts");
+        Expect(new Settings().CheckLauncherUpdates && LauncherUpdateService.IsNewer(future) && LauncherUpdateService.HasPackage(future),
+            "Auto-check defaults on and accepts official release metadata");
+        Expect(!LauncherUpdateService.IsNewer(future with { Prerelease = true }) && !LauncherUpdateService.IsNewer(future with { Draft = true })
+            && !LauncherUpdateService.IsNewer(R("v" + LauncherUpdateService.Version)) && !LauncherUpdateService.IsNewer(R("v1.0.0"))
+            && !LauncherUpdateService.IsNewer(R("v99.1.0.1")), "Previews, drafts, current versions, downgrades and noncanonical launcher tags ignored");
+        Expect(!LauncherUpdateService.HasPackage(future with { Assets = [future.Assets[0]] }), "Unsigned release never offered as an automatic update");
+        Expect(!LauncherUpdateService.HasPackage(future with { Assets = [future.Assets[0], future.Assets[1] with { Size = 8193 }] }),
+            "Oversize detached signature rejected");
+        Expect(!LauncherUpdateService.HasPackage(future with { Assets = [future.Assets[0] with { Url = "https://example.org/SpriteForge.exe" }, future.Assets[1]] }),
+            "Foreign update source rejected");
+        Expect(!LauncherUpdateService.HasPackage(future with { Assets = [future.Assets[0], future.Assets[1], future.Assets[1]] }),
+            "Ambiguous update assets rejected");
         using var rsa = RSA.Create(3072);
         var signature = rsa.SignData(Encoding.UTF8.GetBytes("v1.0\n" + Paths.Hash(zip)), HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
         var key = rsa.ExportSubjectPublicKeyInfoPem();
         Expect(LauncherUpdateService.Verify(zip, "v1.0", signature, key), "Authentic update signature");
         Expect(!LauncherUpdateService.Verify(zip, "v1.1", signature, key), "Signature binds release tag");
+        string previousLauncher = Path.Combine(Paths.Root, "Previous.bin");
+        File.WriteAllText(previousLauncher, "previous");
+        bool sawNew = false;
+        bool applied = LauncherUpdateService.ReplaceVerified(zip, previousLauncher, "v1.0", signature, key, () =>
+        {
+            sawNew = Paths.Hash(previousLauncher) == Paths.Hash(zip);
+            throw new IOException("Simulated startup failure");
+        });
+        Expect(sawNew && !applied && File.ReadAllText(previousLauncher) == "previous", "Failed startup restores original launcher");
+        Reject<InvalidDataException>(() => LauncherUpdateService.ReplaceVerified(zip, previousLauncher, "v1.1", signature, key,
+            () => throw new Exception("Untrusted update was started")), "Mismatched tag rejected before replacement");
+        Expect(File.ReadAllText(previousLauncher) == "previous" && !Directory.EnumerateFiles(Paths.Root).Any(f => f.StartsWith(previousLauncher + ".", StringComparison.OrdinalIgnoreCase)),
+            "Invalid update leaves original and no temporary file");
+        Expect(LauncherUpdateService.ReplaceVerified(zip, previousLauncher, "v1.0", signature, key, () => { })
+            && Paths.Hash(previousLauncher) == Paths.Hash(zip) && !Directory.EnumerateFiles(Paths.Root).Any(f => f.StartsWith(previousLauncher + ".", StringComparison.OrdinalIgnoreCase)),
+            "Successful signed replacement and backup cleanup");
         File.AppendAllText(zip, "changed");
         Expect(!LauncherUpdateService.Verify(zip, "v1.0", signature, key), "Tampered payload rejected");
         using var timeout = new CancellationTokenSource(300);

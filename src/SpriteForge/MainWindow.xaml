@@ -15,6 +15,8 @@
       <Border BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Background="#211E31">
         <DockPanel Margin="18,0,7,0">
           <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" WindowChrome.IsHitTestVisibleInChrome="True">
+            <Button x:Name="LauncherNotice" Visibility="Collapsed" Style="{StaticResource Flat}" Foreground="{StaticResource Mint}"
+                    IsEnabled="{Binding Editable}" Margin="0,0,9,0" Click="ReviewLauncher"/>
             <Button x:Name="SettingsButton" Visibility="{Binding Ready,Converter={StaticResource Visible}}" Style="{StaticResource Flat}" Click="OpenSettings" IsEnabled="{Binding Editable}" Margin="0,0,14,0">
               <StackPanel Orientation="Horizontal"><Image Source="Assets/Icons/settings.png" Margin="0,0,8,0"/><TextBlock Foreground="{StaticResource White}" Text="{Binding Text[Settings]}"/></StackPanel>
             </Button>
@@ -134,17 +136,31 @@
           <Border Grid.Row="1" Background="#100F19" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="4" Margin="0,10,0,14">
             <p:PixelMeter x:Name="Meter" Height="17" RenderOptions.EdgeMode="Aliased"/>
           </Border>
-          <Grid Grid.Row="2">
+          <Grid Grid.Row="2" x:Name="ProgressDetails">
             <Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
             <StackPanel x:Name="StageList" VerticalAlignment="Center"/>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0">
-              <Border BorderBrush="#51496B" BorderThickness="2" Background="{StaticResource Panel}" MaxWidth="312" Height="148" ClipToBounds="True">
+              <Border x:Name="WorkFrame" BorderBrush="#51496B" BorderThickness="2" Background="{StaticResource Panel}" MaxWidth="312" Height="148" ClipToBounds="True">
                 <Image Width="Auto" Height="Auto" x:Name="WorkScene" Stretch="UniformToFill" HorizontalAlignment="Right" Source="Assets/Sprites/forge0.png"/>
               </Border>
+              <Button x:Name="GameInvite" Visibility="Collapsed" Click="PlayGame" Style="{StaticResource Flat}" Background="#382D53"
+                      MaxWidth="312" Padding="12,6" MinHeight="38" AutomationProperties.Name="{Binding Text[GameOffer]}" ToolTip="{Binding Text[GameOffer]}">
+                <DockPanel>
+                  <Viewbox Width="22" Height="16" Margin="0,0,9,0">
+                    <Canvas Width="18" Height="12" RenderOptions.EdgeMode="Aliased">
+                      <Path Fill="{StaticResource Purple}" Data="M3,0 H7 V1 H11 V0 H15 V1 H16 V3 H17 V6 H18 V11 H17 V12 H14 V11 H13 V10 H12 V9 H6 V10 H5 V11 H4 V12 H1 V11 H0 V6 H1 V3 H2 V1 H3 Z"/>
+                      <Path Fill="#28203D" Data="M4,2 H6 V4 H8 V6 H6 V8 H4 V6 H2 V4 H4 Z M11,5 H13 V7 H11 Z M14,3 H16 V5 H14 Z"/>
+                    </Canvas>
+                  </Viewbox>
+                  <TextBlock x:Name="PlayLabel" DockPanel.Dock="Right" Margin="16,0,0,0" FontWeight="Bold" Foreground="{StaticResource Accent}" Text="{Binding Text[GamePlay]}"/>
+                  <TextBlock Text="{Binding Text[GameHint]}" Foreground="{StaticResource White}"/>
+                </DockPanel>
+              </Button>
               <TextBlock x:Name="Detail" TextAlignment="Center" MaxHeight="42" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Purple}" Margin="0,9,0,2" FontWeight="SemiBold"/>
               <TextBlock x:Name="Rate" TextTrimming="CharacterEllipsis" Style="{StaticResource Caption}" HorizontalAlignment="Center"/>
             </StackPanel>
           </Grid>
+          <ContentControl Grid.Row="2" x:Name="GameHost" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
           <DockPanel Grid.Row="3" Margin="0,10,0,0">
             <Button x:Name="CancelButton" DockPanel.Dock="Right" MinWidth="100" Click="CancelOperation" Content="{Binding Text[Cancel]}"/>
             <Button x:Name="BuildNotes" DockPanel.Dock="Right" Margin="0,0,16,0" Style="{StaticResource Flat}" Click="WhatsNew" Visibility="Collapsed">
@@ -249,6 +265,20 @@
             <TextBlock Text="" x:Name="FooterHint" Foreground="{StaticResource Mint}" Margin="18,0,0,0" MaxWidth="310" TextTrimming="CharacterEllipsis" FontSize="12"/>
           </StackPanel>
         </DockPanel>
+      </Border>
+      <Border x:Name="UpdatingLauncher" Grid.Row="1" Grid.RowSpan="2" Visibility="Collapsed" Background="#CC100F19">
+        <Border Background="{StaticResource Panel}" BorderThickness="2" BorderBrush="#655581" MaxWidth="495"
+                VerticalAlignment="Center" Padding="24,20">
+          <StackPanel>
+            <TextBlock Text="SpriteForge" Style="{StaticResource Heading}"/>
+            <TextBlock x:Name="LauncherStep" Margin="0,8,0,12" TextWrapping="Wrap"/>
+            <p:PixelMeter x:Name="LauncherMeter" Height="15" RenderOptions.EdgeMode="Aliased"/>
+            <DockPanel Margin="0,14,0,0">
+              <Button x:Name="StopLauncher" DockPanel.Dock="Right" Content="{Binding Text[Cancel]}" Click="CancelLauncher"/>
+              <TextBlock x:Name="LauncherBytes" Foreground="{StaticResource Mint}"/>
+            </DockPanel>
+          </StackPanel>
+        </Border>
       </Border>
       <Border x:Name="Overlay" Grid.Row="1" Grid.RowSpan="2" Visibility="Collapsed" Background="#CC100F19" Padding="16">
         <Border Background="{StaticResource Panel}" BorderThickness="2" BorderBrush="#655581" MaxWidth="565" VerticalAlignment="Center" Padding="23,16,23,19" KeyboardNavigation.TabNavigation="Cycle">

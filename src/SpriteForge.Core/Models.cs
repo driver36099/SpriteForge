@@ -28,6 +28,8 @@ public sealed class Settings
     public bool PortableCMake { get; set; }
     public bool OptimizeCMake { get; set; } = true;
     public bool CleanTemp { get; set; } = true;
+    public bool CheckLauncherUpdates { get; set; } = true;
+    public bool InstallLauncherUpdates { get; set; }
     public bool AutoScroll { get; set; } = true;
     public DateTimeOffset RemindAfter { get; set; }
     public string? IgnoredPath { get; set; }

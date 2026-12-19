@@ -200,7 +200,13 @@
                 <Button x:Name="LicenseButton" Content="{Binding Text[Licenses]}" Tag="licenses" Style="{StaticResource Opt}"/>
                 <Button Content="{Binding Text[Eula]}" Tag="eula" Style="{StaticResource Opt}"/>
               </WrapPanel>
-              <Button HorizontalAlignment="Left" Content="{Binding Text[CheckLauncher]}" Tag="launcher" x:Name="SelfUpdate" Style="{StaticResource Opt}"/>
+              <StackPanel Margin="0,9,0,0">
+                <CheckBox x:Name="LauncherCheck" Content="{Binding Text[AutoLauncher]}" IsChecked="{Binding Options.CheckLauncherUpdates}" Click="Save"/>
+                <CheckBox x:Name="AutoInstall" Content="{Binding Text[AutoInstallLauncher]}" ToolTip="{Binding Text[LauncherAutomaticInfo]}"
+                          Visibility="{Binding IsChecked,ElementName=LauncherCheck,Converter={StaticResource Visible}}"
+                          IsChecked="{Binding Options.InstallLauncherUpdates}" Click="Save" Margin="26,4,0,6"/>
+                <Button HorizontalAlignment="Left" Content="{Binding Text[CheckLauncher]}" Tag="launcher" x:Name="SelfUpdate" Style="{StaticResource Opt}"/>
+              </StackPanel>
               <Button HorizontalAlignment="Left" Content="{Binding Text[ManualUpdate]}" Tag="releases" x:Name="ManualUpdate" Style="{StaticResource Opt}"/>
             </StackPanel>
           </Expander>

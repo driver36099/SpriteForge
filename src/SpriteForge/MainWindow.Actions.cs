@@ -70,8 +70,7 @@ public partial class MainWindow
             bool updating = current != null && Release.Parse(current.Version) < Release.Parse(r.Tag);
             if (updating) _ = LoadNotes(1);
             if (!await ReviewBuild(plan, updating)) return;
-            buildRelease = r;
-            BuildNotes.Visibility = Visibility.Visible;
+            BeginBuildExtras(r);
             stopwatch.Restart();
             var options = vm.Options;
             var dest = vm.Folder;
@@ -129,7 +128,7 @@ public partial class MainWindow
         if (vm.Busy) return;
         vm.Busy = true; vm.Refresh(); operation = new CancellationTokenSource();
         FooterHint.Text = ""; CancelButton.IsEnabled = true; CancelButton.Content = Tr("Cancel");
-        OperationTitle.Text = title; previousStep = -1; firstStage = stage;
+        operationCaption = OperationTitle.Text = title; previousStep = -1; firstStage = stage;
         last = new(stage); stopwatch.Restart(); Screen(ProgressPage); Paint(); log.Info(title);
         try { await run(operation.Token); }
         catch (OperationCanceledException) when (operation.IsCancellationRequested)
@@ -139,6 +138,7 @@ public partial class MainWindow
         finally
         {
             stopwatch.Stop(); operation.Dispose(); operation = null;
+            EndGame();
             BuildNotes.Visibility = Visibility.Collapsed;
             buildRelease = null;
             vm.Busy = false; Refresh(); Screen(Home);
@@ -147,6 +147,7 @@ public partial class MainWindow
     }
     void CancelOperation(object s, RoutedEventArgs e)
     {
+        EndGame();
         CancelButton.Content = Tr("Stopping"); CancelButton.IsEnabled = false;
         operation?.Cancel();
         log.Warn("Stopping. If Microsoft setup is open, close it from its own window.");
@@ -284,16 +285,7 @@ public partial class MainWindow
                 }
                 await Ask(Tr("Licenses"), string.Join("\n\n", new[] { "THIRD_PARTY_NOTICES.md", "OFL.txt", "Dotnet-MIT.txt", "WindowsDesktop-MIT.txt", "Dotnet-Third-Party.txt" }.Select(Read)), "OK");
                 break;
-            case "launcher":
-                var updater = new LauncherUpdateService(api, log, Report);
-                var release = await updater.Check(lifetime.Token);
-                if (release == null) await Ask("SpriteForge", Tr("UpToDate"), "OK");
-                else if (await Ask("SpriteForge " + release.Number, LauncherNotes(release), "Cancel", "Update") == "Update")
-                {
-                    await Exclusive(() => Task.Run(() => updater.Start(release, lifetime.Token)));
-                    Close();
-                }
-                break;
+            case "launcher": await CheckLauncher(true); break;
         }
     }
     async Task Exclusive(Func<Task> action)

@@ -12,31 +12,33 @@
 </p>
 
 <p align="center">
-  Windows x64 · <a href="https://github.com/driver36099/SpriteForge/releases/latest">Exécutable 1.1.0 en anglais</a> · <a href="docs/TESTS-1.2.0.md">Sources 1.2.0 en français et en anglais</a>
+  Windows x64 · Français / English · <a href="https://github.com/driver36099/SpriteForge/releases/latest">Dernière version publiée</a>
 </p>
 
 ## <img src="src/SpriteForge/Assets/Icons/cube.png" width="16" alt=""> Premier lancement
 
-1. Ouvrez **[SpriteForge.exe](https://github.com/driver36099/SpriteForge/releases/latest/download/SpriteForge.exe)**. Le bouton télécharge la version 1.1.0.
-2. Cliquez sur **Install Aseprite**. Vérifiez le dossier et lisez la licence avec **Read EULA**. Si vous l’acceptez, cliquez sur **Build Aseprite**.
-3. Cliquez sur **Launch Aseprite** une fois la compilation terminée. Vous pourrez ensuite dessiner hors ligne.
+1. Ouvrez **[SpriteForge.exe](https://github.com/driver36099/SpriteForge/releases/latest/download/SpriteForge.exe)**. Au premier lancement, sélectionnez **Français** puis **Continuer**, ou gardez **English**.
+2. Cliquez sur **Installer Aseprite**, vérifiez le dossier et choisissez **Lire la licence**. Si vous l’acceptez, cliquez sur **Compiler Aseprite**.
+3. Quand la compilation est terminée, cliquez sur **Lancer Aseprite**. Vous pourrez ensuite dessiner hors ligne.
 
-> **Vous avez déjà Aseprite, sur Steam ou ailleurs ?** Cliquez directement sur **Launch Aseprite**. Si votre copie n’apparaît pas, choisissez **Locate Existing Installation** et sélectionnez `aseprite.exe`.
+> **Vous avez déjà Aseprite, sur Steam ou ailleurs ?** Cliquez directement sur **Lancer Aseprite**. Si votre copie n’apparaît pas, choisissez **Localiser une installation existante** et sélectionnez `aseprite.exe`.
 
 La première compilation prend plusieurs minutes et nécessite Internet. Prévoyez **12 Gio pour compiler et 1 Gio pour installer**, en plus des téléchargements et des éventuels outils Microsoft (jusqu’à 10 Gio).
 
 ## <img src="src/SpriteForge/Assets/Icons/notes.png" width="16" alt=""> Pendant la compilation
 
-Ouvrez **What's New** pour lire les notes d’Aseprite dans leur langue d’origine. L’étape en cours et le pourcentage restent visibles. **Back to progress** vous ramène au suivi détaillé.
+**Une petite partie ?** Dans la version 1.3.0, cliquez sur **Jouer** pour lancer **Braise express**. Sautez par-dessus les cristaux avec **Espace**, **↑** ou un clic. Chaque cristal franchi vaut 10 points et chaque étoile 5 points supplémentaires.
 
 <p align="center">
-  <a href="docs/captures/1.1.0/configuring.png"><img src="docs/captures/1.1.0/configuring.png" width="48%" alt="Les étapes de compilation et le bouton What's New dans SpriteForge"></a>
-  <a href="docs/captures/1.1.0/releases-progress.png"><img src="docs/captures/1.1.0/releases-progress.png" width="48%" alt="Les correctifs d’Aseprite et la progression de CMake affichés ensemble"></a>
+  <a href="docs/captures/1.3.0/invite-fr.png"><img src="docs/captures/1.3.0/invite-fr.png" width="48%" alt="Bouton Jouer sous la forge pendant la configuration de CMake"></a>
+  <a href="docs/captures/1.3.0/game-fr.png"><img src="docs/captures/1.3.0/game-fr.png" width="48%" alt="Braise saute au-dessus d’un cristal sous la progression de la compilation"></a>
 </p>
 
-## <img src="src/SpriteForge/Assets/Icons/settings.png" width="16" alt=""> Nouveautés de la 1.2.0
+La compilation continue pendant la partie. **P** met le jeu en pause et **Échap** revient au suivi. Le lanceur quitte le jeu dès que la vérification finale commence. L’option **Nouveautés** permet de lire les [notes d’Aseprite](docs/captures/1.1.0/releases-progress.png) dans leur langue d’origine.
 
-**La 1.2.0 est disponible dans les sources.** Pour l’essayer, [compilez le lanceur](docs/TESTS-1.2.0.md). Au premier lancement, cliquez sur **Continue** pour garder l’anglais ou choisissez **Français** puis **Continuer**. SpriteForge mémorise votre choix, y compris si vous aviez déjà la version 1.1.0.
+La version 1.2.0 nécessite un premier remplacement manuel du lanceur. Si la [dernière version publiée](https://github.com/driver36099/SpriteForge/releases/latest) est encore la 1.2.0, vous pouvez [compiler la 1.3.0](docs/TESTS-1.3.0.md) depuis les sources.
+
+## <img src="src/SpriteForge/Assets/Icons/settings.png" width="16" alt=""> Paramètres et raccourcis
 
 Pour changer de langue sans redémarrer, ouvrez **Settings → General** ou **Paramètres → Général**. Ce réglage concerne uniquement SpriteForge. Les quatre rubriques regroupent les réglages courants et les options avancées se déplient à la demande.
 
@@ -45,7 +47,7 @@ Pour changer de langue sans redémarrer, ouvrez **Settings → General** ou **Pa
   <a href="docs/captures/1.2.0/build-fr.png"><img src="docs/captures/1.2.0/build-fr.png" width="48%" alt="Les trois profils de compilation et le volet des options avancées"></a>
 </p>
 
-| Vous souhaitez… | Dans SpriteForge 1.2.0 en français |
+| Vous souhaitez… | Dans SpriteForge en français |
 | --- | --- |
 | Reporter une mise à jour | **Lancer la version actuelle** ouvre la version installée. **Rappel demain** reporte le rappel de 24 h. |
 | Installer une mise à jour | Fermez Aseprite et choisissez **Mettre à jour**. SpriteForge vérifie la nouvelle compilation avant de remplacer les fichiers. |
@@ -82,7 +84,7 @@ Le gain mesuré de **79,4 secondes** concerne l’étape CMake. Les 325 résulta
 - Une mise à jour se prépare dans un dossier séparé. SpriteForge sauvegarde la version précédente, vérifie les fichiers après copie et tente une restauration en cas d’échec. Les fichiers personnels restent à leur place. Si un fichier géré a été modifié localement, SpriteForge en conserve une copie avec le suffixe `.user-` suivi d’un identifiant.
 - **Annuler** arrête la compilation. Si l’installateur Microsoft est ouvert, utilisez son propre bouton d’annulation. Après un redémarrage demandé par Windows, rouvrez SpriteForge pour reprendre. Les archives valides sont réutilisées, mais la compilation peut recommencer.
 - Dans **Paramètres → Stockage → Cache et nettoyage automatique**, cochez **Conserver les fichiers de compilation pour réparer hors ligne** pour permettre une réparation locale. Cette option est désactivée par défaut et peut occuper plusieurs gigaoctets.
-- Pour mettre à jour **SpriteForge lui-même**, téléchargez le nouvel exécutable depuis les [Releases](https://github.com/driver36099/SpriteForge/releases). La version 1.2.0 est livrée sans signature Authenticode et la mise à jour automatique du lanceur est désactivée.
+- **SpriteForge** vérifie ses propres versions séparément des mises à jour d’Aseprite. Le contrôle au démarrage est activé par défaut dans **Paramètres → Aide → À propos de SpriteForge**. Cliquez sur l’annonce en haut de la fenêtre pour lire les nouveautés. Si la clé de publication est intégrée, choisissez **Installer et redémarrer** ou activez le redémarrage automatique dans les paramètres. Le lanceur vérifie la signature avant de remplacer son exécutable. Les versions sans clé proposent **Voir sur GitHub** pour ouvrir la [publication officielle](https://github.com/driver36099/SpriteForge/releases).
 
 </details>
 
@@ -160,7 +162,7 @@ Le script compile [la solution](SpriteForge.sln) et exécute les tests hors lign
 
 La première publication récupère les composants Microsoft via NuGet. Les ressources graphiques sont déjà incluses. Pour les régénérer, exécutez `dotnet run --project scripts\Art -c Release`.
 
-[Interface WPF](src/SpriteForge) · [Moteur de compilation](src/SpriteForge.Core) · [Tests](tests) · [Validation de la version 1.2.0](docs/TESTS-1.2.0.md) · [Guide de publication](docs/PUBLICATION.md)
+[Interface WPF](src/SpriteForge) · [Moteur de compilation](src/SpriteForge.Core) · [Tests](tests) · [Validation de la version 1.3.0](docs/TESTS-1.3.0.md) · [Guide de publication](docs/PUBLICATION.md)
 
 </details>
 

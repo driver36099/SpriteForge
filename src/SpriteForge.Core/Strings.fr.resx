@@ -335,4 +335,34 @@
   <data name="Eula" xml:space="preserve"><value>Licence d’Aseprite</value></data>
   <data name="CheckLauncher" xml:space="preserve"><value>Vérifier les mises à jour de SpriteForge</value></data>
   <data name="ManualUpdate" xml:space="preserve"><value>Dernière version de SpriteForge sur GitHub</value></data>
+  <data name="GameHint" xml:space="preserve"><value>Une petite partie ?</value></data>
+  <data name="GamePlay" xml:space="preserve"><value>Jouer</value></data>
+  <data name="GameContinue" xml:space="preserve"><value>Reprendre</value></data>
+  <data name="GameName" xml:space="preserve"><value>Braise express</value></data>
+  <data name="GameOffer" xml:space="preserve"><value>Jouer à Braise express pendant la compilation</value></data>
+  <data name="GameRules" xml:space="preserve"><value>Cliquez ou appuyez sur Espace pour sauter. Attrapez les étoiles et évitez les cristaux.</value></data>
+  <data name="GameScore" xml:space="preserve"><value>Score</value></data>
+  <data name="GameBest" xml:space="preserve"><value>Record</value></data>
+  <data name="GamePause" xml:space="preserve"><value>Pause</value></data>
+  <data name="GamePaused" xml:space="preserve"><value>Partie en pause</value></data>
+  <data name="GameOver" xml:space="preserve"><value>Partie terminée</value></data>
+  <data name="GameRetry" xml:space="preserve"><value>Cliquez ou appuyez sur Espace pour rejouer</value></data>
+  <data name="GameUnpause" xml:space="preserve"><value>Cliquez ou appuyez sur Espace pour reprendre</value></data>
+  <data name="GameExit" xml:space="preserve"><value>Retour au suivi de la compilation (Échap)</value></data>
+  <data name="GameBoard" xml:space="preserve"><value>Braise express. Espace ou flèche haut pour sauter, P pour la pause, Échap pour revenir.</value></data>
+  <data name="UpdateLauncher" xml:space="preserve"><value>Installer et redémarrer</value></data>
+  <data name="AutoLauncher" xml:space="preserve"><value>Rechercher les mises à jour de SpriteForge au démarrage</value></data>
+  <data name="LauncherNotice" xml:space="preserve"><value>SpriteForge {0} disponible</value></data>
+  <data name="LauncherConsent" xml:space="preserve"><value>SpriteForge vérifiera la signature de la mise à jour et redémarrera. Vos réglages et votre installation d’Aseprite seront conservés.</value></data>
+  <data name="LauncherCheck" xml:space="preserve"><value>Recherche de mises à jour du lanceur…</value></data>
+  <data name="LauncherBusy" xml:space="preserve"><value>Téléchargement et vérification de SpriteForge {0}…</value></data>
+  <data name="LauncherRestart" xml:space="preserve"><value>Redémarrage de SpriteForge…</value></data>
+  <data name="LauncherIncomplete" xml:space="preserve"><value>La dernière version ne propose pas de paquet de mise à jour valide.</value></data>
+  <data name="LauncherIncompleteHelp" xml:space="preserve"><value>Le lanceur actuel a été conservé. Vérifiez les fichiers de la version sur GitHub.</value></data>
+  <data name="StandaloneRequired" xml:space="preserve"><value>Le lanceur ne peut pas être remplacé ici.</value></data>
+  <data name="StandaloneHelp" xml:space="preserve"><value>Utilisez le fichier autonome nommé SpriteForge.exe dans un dossier accessible en écriture.</value></data>
+  <data name="AutoInstallLauncher" xml:space="preserve"><value>Installer les versions vérifiées et redémarrer automatiquement</value></data>
+  <data name="LauncherAutomaticInfo" xml:space="preserve"><value>Au démarrage, avant toute compilation.</value></data>
+  <data name="GameReplay" xml:space="preserve"><value>Rejouer</value></data>
+  <data name="LauncherManual" xml:space="preserve"><value>Cette copie affiche les nouveautés. Pour la mettre à jour, téléchargez le nouveau lanceur sur la page officielle de la version.</value></data>
 </root>

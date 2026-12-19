@@ -1,4 +1,5 @@
 using SpriteForge.Core;
+using SpriteForge.Core.Games;
 using SpriteForge.Views;
 using SpriteForge.ViewModels;
 using System.IO;
@@ -31,6 +32,7 @@ internal static class Program
             {
                 if (args.Length < 2 || args[1] != "language") Store.Write(Paths.Config, new Settings { Language = "en" });
                 if (args.Length > 1 && args[1] == "language") await LanguageScreens();
+                else if (args.Length > 1 && args[1] == "game") { await GameScreens(); await UpdateScreens(); }
                 else if (args.Length > 1 && args[1] == "notes") await Notes(args[2], args.Length > 3 ? args[3] : null);
                 else if (args.Length > 1 && args[1] == "launch") await LaunchOffline(args[2]);
                 else if (args.Length > 1 && args[1] == "update") await Update(args[2], args.Length > 3 ? args[3] : null);
@@ -68,6 +70,147 @@ internal static class Program
         if (!b.IsEnabled) throw new Exception(handler + " is disabled.");
         b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
     }
+    static async Task UpdateScreens()
+    {
+        var next = new Release("v99.0.0", false, false, "Offline test notes", []);
+        Asset Part(string name) => new(name, 384, $"https://github.com/{LauncherUpdateService.Repository}/releases/download/{next.Tag}/{name}", null);
+        next = next with { Assets = [Part("SpriteForge.exe"), Part("SpriteForge.exe.sig")] };
+        var gate = new TaskCompletionSource<Release?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        int checks = 0;
+        MainWindow Open(bool enabled)
+        {
+            Store.Write(Paths.Config, new Settings { Language = "fr", CheckLauncherUpdates = enabled });
+            var w = new MainWindow(_ => throw new System.Net.Http.HttpRequestException("Offline test"),
+                _ => { checks++; return gate.Task; })
+            {
+                ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual,
+                Top = -3000, Left = -3000
+            };
+            w.Show();
+            return w;
+        }
+        var w = Open(false);
+        await Until(() => ((MainViewModel)w.DataContext).Ready);
+        if (checks != 0) throw new Exception("Auto-check preference ignored");
+        w.Close();
+        Console.WriteLine("PASS  Disabled auto-check makes no call");
+        w = Open(true);
+        await Until(() => checks == 1, 25);
+        gate.SetResult(next);
+        await Until(() => w.LauncherNotice.IsVisible, 25);
+        if (!LauncherUpdateService.Enabled)
+        {
+            if (w.Overlay.IsVisible || w.UpdatingLauncher.IsVisible)
+                throw new Exception("Without a public key the automatic check is informational only");
+            Click(w, "LauncherNotice");
+        }
+        await Until(() => w.Overlay.IsVisible, 25);
+        string label = LauncherUpdateService.Enabled ? "Installer et redémarrer" : "Voir sur GitHub";
+        if (!w.PromptText.Text.Contains("Offline test notes") || !w.LauncherNotice.IsVisible ||
+            w.DialogActions.Children.Count != 2 || ((Button)w.DialogActions.Children[1]).Content.ToString() != label)
+            throw new Exception("Missing launcher notes or wrong update action");
+        await Snap(w, "updater-fr");
+        ((Button)w.DialogActions.Children[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await Until(() => !w.Overlay.IsVisible);
+        if (!w.LauncherNotice.IsVisible || !w.Home.IsVisible || w.UpdatingLauncher.IsVisible)
+            throw new Exception("Deferring an update should leave the launcher usable");
+        Console.WriteLine("PASS  Update detected with notes, deferral and action: " + label);
+        Click(w, "LauncherNotice");
+        await Until(() => w.Overlay.IsVisible);
+        ((Button)w.DialogActions.Children[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await Until(() => !w.Overlay.IsVisible);
+        w.Close();
+        gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        w = Open(true);
+        await Until(() => checks == 2, 25);
+        await w.Operation("Test", 0, async ct =>
+        {
+            gate.SetResult(next);
+            await Until(() => w.LauncherNotice.Visibility == Visibility.Visible, 25);
+            if (w.Overlay.IsVisible || w.LauncherNotice.IsEnabled || ct.IsCancellationRequested)
+                throw new Exception("Late update interrupted an active build.");
+        });
+        if (!w.LauncherNotice.IsEnabled) throw new Exception("Update unavailable after build");
+        Console.WriteLine("PASS  Background check never interrupts an active build");
+        w.Close();
+    }
+
+    static async Task GameScreens()
+    {
+        static void Check(bool success, string name)
+        {
+            if (!success) throw new InvalidOperationException(name);
+            Console.WriteLine("PASS  " + name);
+        }
+        var release = new Release("v1.3.18.7", false, false, "Cached notes", []);
+        Store.Write(NotesPage.PathFor(1), NotesPage.From([release], null));
+        foreach (var language in new[] { "fr", "en" })
+        {
+            Store.Write(Paths.Config, new Settings { Language = language, Animations = false });
+            var w = new MainWindow(_ => throw new System.Net.Http.HttpRequestException("Offline test"))
+            {
+                ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual,
+                Top = -3000, Left = -3000
+            };
+            w.Show();
+            if (language == "fr") { w.Width = w.MinWidth; w.Height = w.MinHeight; }
+            var vm = (MainViewModel)w.DataContext;
+            await Until(() => vm.Ready && vm.Network == "Offline");
+            await w.Operation(Core.Localization.Tr("Installing"), 0, async ct =>
+            {
+                Check(!w.GameInvite.IsVisible && w.Game == null, "No game before consent");
+                w.BeginBuildExtras(release);
+                w.Report(new(1));
+                await Until(() => w.Percent.Text == "3%");
+                Check(!w.GameInvite.IsVisible, "No game during tool setup");
+                w.Report(new(4, 0, "CMake"));
+                await Until(() => w.GameInvite.IsVisible, 25);
+                await Snap(w, "invite-" + language);
+                Check(w.Game == null && w.Percent.Text == "25%", "Game loads only on request");
+                Click(w, "GameInvite");
+                await Until(() => w.Game?.Run.Seconds > .65, 20);
+                var game = w.Game!;
+                Check(game.Ticking && w.CancelButton.IsEnabled && w.BuildNotes.IsVisible, "Build controls remain available");
+                w.Report(new(5, .5));
+                await Until(() => w.Percent.Text == "61%", 20);
+                Check(w.OperationTitle.Text == ProgressInfo.StageName(5), "Live progress during play");
+                await Until(() => game.Run.Seconds > 2.08, 30);
+                game.Act();
+                await Snap(w, "game-" + language);
+                Click(game, "PauseButton");
+                Check(!game.Ticking && game.Run.State == RunState.Paused, "Paused timer stopped");
+                await Snap(w, "pause-" + language);
+                Click(game, "PauseButton");
+                Click(w, "BuildNotes");
+                Check(!game.Ticking && w.NotesView.IsVisible, "Reading notes pauses play");
+                Click(w, "NotesBack");
+                Check(w.ProgressDetails.IsVisible && !w.GameHost.IsVisible, "Notes return to the build");
+                Click(w, "GameInvite");
+                Check(game.Ticking, "Return resumes the same round in one click");
+                await Until(() => game.Run.State == RunState.Over, 55);
+                Check(!game.Ticking && !ct.IsCancellationRequested, "Losing does not cancel the build");
+                await Snap(w, "retry-" + language);
+                game.Act();
+                Click(game, "LeaveButton");
+                Check(w.ProgressDetails.IsVisible && !game.Ticking && !ct.IsCancellationRequested, "Back keeps compilation running");
+                Click(w, "GameInvite");
+                if (language == "en")
+                {
+                    Click(w, "CancelButton");
+                    Check(ct.IsCancellationRequested && !game.Ticking && w.Game == null, "Cancel tears down the game");
+                }
+                else
+                {
+                    w.Report(new(6));
+                    await Until(() => w.Percent.Text == "93%" && w.GameInvite.Visibility == Visibility.Collapsed, 20);
+                    Check(!game.Ticking && w.ProgressDetails.IsVisible, "Verification returns to progress");
+                }
+            });
+            Check(w.Game == null && w.Home.IsVisible && !vm.Busy, "No game left after operation");
+            w.Close();
+        }
+    }
+
     static async Task LanguageScreens()
     {
         static void Check(bool ok, string description)

@@ -17,7 +17,7 @@ public partial class SettingsView : UserControl
     public SettingsView()
     {
         InitializeComponent();
-        SelfUpdate.Visibility = LauncherUpdateService.Enabled ? Visibility.Visible : Visibility.Collapsed;
+        if (!LauncherUpdateService.Enabled) AutoInstall.Visibility = Visibility.Collapsed;
         ManualUpdate.Visibility = LauncherUpdateService.Enabled ? Visibility.Collapsed : Visibility.Visible;
     }
 

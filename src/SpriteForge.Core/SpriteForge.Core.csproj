@@ -1,1 +1,5 @@
-<Project Sdk="Microsoft.NET.Sdk" />
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <EmbeddedResource Include="Publisher.pub" LogicalName="SpriteForge.Publisher" Condition="Exists('Publisher.pub')" />
+  </ItemGroup>
+</Project>
