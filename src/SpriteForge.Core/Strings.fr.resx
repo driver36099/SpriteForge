@@ -339,7 +339,7 @@
   <data name="GamePlay" xml:space="preserve"><value>Jouer</value></data>
   <data name="GameContinue" xml:space="preserve"><value>Reprendre</value></data>
   <data name="GameName" xml:space="preserve"><value>Braise express</value></data>
-  <data name="GameOffer" xml:space="preserve"><value>Jouer à Braise express pendant la compilation</value></data>
+  <data name="GameOffer" xml:space="preserve"><value>Choisir un jeu pendant la compilation</value></data>
   <data name="GameRules" xml:space="preserve"><value>Cliquez ou appuyez sur Espace pour sauter. Attrapez les étoiles et évitez les cristaux.</value></data>
   <data name="GameScore" xml:space="preserve"><value>Score</value></data>
   <data name="GameBest" xml:space="preserve"><value>Record</value></data>
@@ -365,4 +365,31 @@
   <data name="LauncherAutomaticInfo" xml:space="preserve"><value>Au démarrage, avant toute compilation.</value></data>
   <data name="GameReplay" xml:space="preserve"><value>Rejouer</value></data>
   <data name="LauncherManual" xml:space="preserve"><value>Cette copie affiche les nouveautés. Pour la mettre à jour, téléchargez le nouveau lanceur sur la page officielle de la version.</value></data>
+  <data name="ArcadeChoice" xml:space="preserve"><value>Choisis un jeu</value></data>
+  <data name="ArcadeGames" xml:space="preserve"><value>Jeux</value></data>
+  <data name="ArcadeEmber" xml:space="preserve"><value>Saute par-dessus les cristaux</value></data>
+  <data name="ArcadeSnake" xml:space="preserve"><value>Croque les pommes</value></data>
+  <data name="ArcadeMines" xml:space="preserve"><value>Repère les mines</value></data>
+  <data name="EmberKeys" xml:space="preserve"><value>Clic ou Espace pour sauter</value></data>
+  <data name="SnakeName" xml:space="preserve"><value>Snake</value></data>
+  <data name="SnakeControls" xml:space="preserve"><value>Flèches ou ZQSD</value></data>
+  <data name="SnakeStart" xml:space="preserve"><value>Choisis une direction</value></data>
+  <data name="SnakeGuide" xml:space="preserve"><value>Croque les pommes. Évite les murs et ta queue.</value></data>
+  <data name="SnakeBoard" xml:space="preserve"><value>Snake. Flèches pour tourner, P pour la pause, Espace pour reprendre ou rejouer.</value></data>
+  <data name="SnakeLeft" xml:space="preserve"><value>Gauche</value></data>
+  <data name="SnakeRight" xml:space="preserve"><value>Droite</value></data>
+  <data name="SnakeUp" xml:space="preserve"><value>Haut</value></data>
+  <data name="SnakeDown" xml:space="preserve"><value>Bas</value></data>
+  <data name="GameWon" xml:space="preserve"><value>Gagné !</value></data>
+  <data name="MinesName" xml:space="preserve"><value>Démineur</value></data>
+  <data name="MinesBoard" xml:space="preserve"><value>Démineur. Déplace-toi avec les flèches, Espace pour révéler, F pour marquer.</value></data>
+  <data name="MinesFirst" xml:space="preserve"><value>Premier clic sans danger.</value></data>
+  <data name="MinesFlags" xml:space="preserve"><value>Drapeaux restants</value></data>
+  <data name="MinesSafe" xml:space="preserve"><value>Cases sûres</value></data>
+  <data name="MinesClick" xml:space="preserve"><value>Clic gauche pour révéler</value></data>
+  <data name="MinesRight" xml:space="preserve"><value>Clic droit pour marquer</value></data>
+  <data name="MinesHint" xml:space="preserve"><value>Chaque chiffre indique le nombre de mines voisines.</value></data>
+  <data name="MinesLost" xml:space="preserve"><value>Boum ! Une mine !</value></data>
+  <data name="MinesReset" xml:space="preserve"><value>Nouvelle grille</value></data>
+  <data name="MinesKeys" xml:space="preserve"><value>Flèches, Espace et F</value></data>
 </root>

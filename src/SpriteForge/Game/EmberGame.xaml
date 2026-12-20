@@ -4,27 +4,20 @@
              Foreground="{StaticResource White}" KeyDown="GameKey">
   <Grid>
     <Grid.RowDefinitions>
-      <RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/>
+      <RowDefinition/><RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
-    <DockPanel Margin="0,0,0,6">
-      <Button DockPanel.Dock="Right" Style="{StaticResource Flat}" x:Name="LeaveButton" Click="Leave"
-              ToolTip="{Binding Text[GameExit]}" AutomationProperties.Name="{Binding Text[GameExit]}">
-        <StackPanel Orientation="Horizontal">
-          <Image Source="/SpriteForge;component/Assets/Icons/back.png" Margin="0,0,7,0"/>
-          <TextBlock Text="{Binding Text[BackToProgress]}"/>
-        </StackPanel>
-      </Button>
+    <DockPanel Grid.Row="1" Margin="0,5,0,0">
       <Button x:Name="PauseButton" DockPanel.Dock="Right" Click="TogglePause" Style="{StaticResource Flat}"
               ToolTip="P" Margin="0,0,10,0" MinWidth="76"/>
-      <TextBlock Text="{Binding Text[GameName]}" Style="{StaticResource Heading}" FontSize="26" Foreground="{StaticResource Accent}" Margin="0,0,21,0"/>
       <StackPanel Orientation="Horizontal">
         <TextBlock Text="{Binding Text[GameScore]}" Style="{StaticResource Caption}"/>
         <TextBlock x:Name="Points" FontWeight="SemiBold" MinWidth="54" Margin="6,0,6,0"/>
         <TextBlock Text="{Binding Text[GameBest]}" Style="{StaticResource Caption}"/>
         <TextBlock x:Name="Record" FontWeight="SemiBold" Foreground="{StaticResource Mint}" Margin="6,0,0,0"/>
       </StackPanel>
+      <TextBlock Text="{Binding Text[EmberKeys]}" Style="{StaticResource Caption}" HorizontalAlignment="Center"/>
     </DockPanel>
-    <Border Grid.Row="1" x:Name="Surface" Background="#17142A" BorderBrush="#625080" BorderThickness="1" Cursor="Hand"
+    <Border x:Name="Surface" AutomationProperties.HelpText="{Binding Text[GameRules]}" Background="#17142A" BorderBrush="#625080" BorderThickness="1" Cursor="Hand"
             Focusable="True" MouseLeftButtonDown="Jump" AutomationProperties.Name="{Binding Text[GameBoard]}">
       <Grid>
         <Image x:Name="World" Width="Auto" Height="Auto" Stretch="Uniform" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
@@ -36,6 +29,5 @@
         </Border>
       </Grid>
     </Border>
-    <TextBlock Grid.Row="2" Text="{Binding Text[GameRules]}" Style="{StaticResource Caption}" Margin="0,6,0,0" TextWrapping="Wrap" TextAlignment="Center"/>
   </Grid>
 </UserControl>

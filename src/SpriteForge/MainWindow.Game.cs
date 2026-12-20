@@ -1,5 +1,4 @@
 using SpriteForge.Core;
-using SpriteForge.Core.Games;
 using SpriteForge.Game;
 using System.Windows;
 using static SpriteForge.Core.Localization;
@@ -9,7 +8,7 @@ namespace SpriteForge;
 public partial class MainWindow
 {
     string operationCaption = "";
-    internal EmberGame? Game => GameHost.Content as EmberGame;
+    internal Arcade? Game => GameHost.Content as Arcade;
     bool Playing => GameHost.Visibility == Visibility.Visible;
 
     internal void BeginBuildExtras(Release release)
@@ -31,7 +30,7 @@ public partial class MainWindow
         {
             GameInvite.Visibility = offer ? Visibility.Visible : Visibility.Collapsed;
             WorkFrame.Height = offer ? 118 : 148;
-            PlayLabel.Text = Tr(Game == null ? "GamePlay" : "GameContinue");
+            PlayLabel.Text = Tr(Game?.Invitation ?? "GamePlay");
         }
         if (Playing) OperationTitle.Text = ProgressInfo.StageName(stage);
     }
@@ -42,10 +41,9 @@ public partial class MainWindow
         var game = Game;
         if (game == null)
         {
-            game = new EmberGame { ExitRequested = LeaveGame };
+            game = new Arcade { ExitRequested = LeaveGame };
             GameHost.Content = game;
         }
-        else if (game.Run.State != RunState.Running) game.Act();
         ProgressDetails.Visibility = Visibility.Collapsed;
         GameHost.Visibility = Visibility.Visible;
         OperationTitle.Text = ProgressInfo.StageName(last.Stage);
@@ -59,7 +57,7 @@ public partial class MainWindow
         GameHost.Visibility = Visibility.Collapsed;
         ProgressDetails.Visibility = Visibility.Visible;
         OperationTitle.Text = operationCaption;
-        PlayLabel.Text = Tr(Game?.Run.State == RunState.Over ? "GameReplay" : "GameContinue");
+        PlayLabel.Text = Tr(Game?.Invitation ?? "GamePlay");
         if (GameInvite.IsVisible) GameInvite.Focus();
     }
 

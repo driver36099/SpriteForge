@@ -178,6 +178,7 @@ internal static class Checks
         for (int i = 0; i < 120; i++) run.Advance(1.0 / 30);
         run.Act();
         Expect(run.Best >= best && run.Score == 0, "Best score survives a retry");
+        ArcadeChecks.Run(Expect);
         var publisher = LauncherUpdateService.Repository;
         var futureTag = "v99.1.0";
         Asset UpdateAsset(string name) => new(name, 384, $"https://github.com/{publisher}/releases/download/{futureTag}/{name}", null);

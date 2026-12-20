@@ -8,38 +8,15 @@ namespace SpriteForge.Game;
 
 // A fixed 288 × 80 back buffer. Only the optional game allocates these pixels.
 // All sprites and scenery are drawn here, with no files to open or network calls.
-internal sealed class EmberPixels
+internal sealed class EmberPixels : PixelBoard
 {
     const int Ink = 0x1B132D, Gold = 0xFFBD43, Light = 0xFFF3AC;
-    readonly int[] pixels = new int[Width * Height];
     readonly int[] night;
-    public WriteableBitmap Image { get; } = new(Width, Height, 96, 96, PixelFormats.Bgr32, null);
 
-    public EmberPixels()
+    public EmberPixels() : base(Width, Height)
     {
         DrawSkyline();
         night = (int[])pixels.Clone();
-    }
-
-    void Bar(int x, int y, int width, int color)
-    {
-        if ((uint)y >= Height) return;
-        int left = Math.Max(0, x), right = Math.Min(Width, x + width);
-        if (right > left) pixels.AsSpan(y * Width + left, right - left).Fill(color);
-    }
-
-    void Box(int x, int y, int w, int h, int color)
-    {
-        for (int i = 0; i < h; i++) Bar(x, y + i, w, color);
-    }
-
-    void Disc(int x, int y, int radius, int color)
-    {
-        for (int i = -radius; i <= radius; i++)
-        {
-            int r = (int)Math.Sqrt(radius * radius - i * i);
-            Bar(x - r, y + i, 2 * r + 1, color);
-        }
     }
 
     void DrawSkyline()
@@ -172,16 +149,16 @@ internal sealed class EmberPixels
         "      ######      "
     ];
 
-    void Runner(EmberRun run)
+    void Runner(EmberRun run, int center = PlayerX)
     {
         int step = (int)(run.Distance / 5);
         int feet = Floor - (int)Math.Round(run.Lift);
         int top = feet - 17 - (!run.Airborne ? step % 2 : 0);
-        Bar(PlayerX - 7, Floor - 1, 14, Ink);
+        Bar(center - 7, Floor - 1, 14, Ink);
         for (int i = 0; i < 5; i++)
         {
             int age = (step + i * 3) % 11;
-            Bar(PlayerX - 9 - age, top + 8 - (i * 3 + step) % 9, age < 4 ? 2 : 1, age < 4 ? Gold : 0xE76732);
+            Bar(center - 9 - age, top + 8 - (i * 3 + step) % 9, age < 4 ? 2 : 1, age < 4 ? Gold : 0xE76732);
         }
         for (int row = 0; row < Hero.Length; row++)
         for (int col = 0; col < Hero[row].Length; col++)
@@ -190,24 +167,39 @@ internal sealed class EmberPixels
             {
                 '#' => Ink, 'r' => 0xDC4B2D, 'o' => 0xFF832A, 'y' => 0xFFCA48, 'w' => 0xFFFAD1, _ => -1
             };
-            if (color >= 0) Bar(PlayerX - 9 + col, top + row, 1, color);
+            if (color >= 0) Bar(center - 9 + col, top + row, 1, color);
         }
         int stride = run.Airborne ? 2 : (step % 4 == 1 ? 1 : 0);
-        Bar(PlayerX - 4, feet - 4, 3, Ink);
-        Bar(PlayerX + 2, feet - 4, 3, Ink);
-        Box(PlayerX - 4 - stride, feet - 3, 4, 3, Ink);
-        Box(PlayerX + 2 + stride, feet - 3, 4, 3, Ink);
-        Bar(PlayerX - 4 - stride, feet - 2, 3, Gold);
-        Bar(PlayerX + 3 + stride, feet - 2, 3, Gold);
+        Bar(center - 4, feet - 4, 3, Ink);
+        Bar(center + 2, feet - 4, 3, Ink);
+        Box(center - 4 - stride, feet - 3, 4, 3, Ink);
+        Box(center + 2 + stride, feet - 3, 4, 3, Ink);
+        Bar(center - 4 - stride, feet - 2, 3, Gold);
+        Bar(center + 3 + stride, feet - 2, 3, Gold);
         if (run.SinceStar < .27)
         {
             int d = 8 + (int)(run.SinceStar * 42);
             for (int i = 0; i < 8; i++)
             {
                 double angle = i * Math.PI / 4;
-                Box(PlayerX + (int)(d * Math.Cos(angle)), feet - 9 + (int)(d * Math.Sin(angle)), 2, 2, Light);
+                Box(center + (int)(d * Math.Cos(angle)), feet - 9 + (int)(d * Math.Sin(angle)), 2, 2, Light);
             }
         }
+    }
+
+    public static ImageSource Cover()
+    {
+        var scene = new EmberPixels();
+        scene.Terrain(17);
+        scene.Spike(225, 14, 6);
+        scene.Star(223, 40, 0);
+        var run = new EmberRun(new Random(5));
+        run.Act();
+        run.Advance(.1);
+        run.Advance(.1);
+        scene.Runner(run, 195);
+        scene.Present();
+        return new CroppedBitmap(scene.Image, new Int32Rect(160, 20, 112, 56));
     }
 
     public void Draw(EmberRun run)
@@ -223,6 +215,6 @@ internal sealed class EmberPixels
             if (!c.Taken) Star(x, Floor - c.StarHeight, (int)(run.Seconds * 6));
         }
         Runner(run);
-        Image.WritePixels(new Int32Rect(0, 0, Width, Height), pixels, Width * 4, 0);
+        Present();
     }
 }

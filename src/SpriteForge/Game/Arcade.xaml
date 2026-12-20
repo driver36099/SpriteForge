@@ -1,0 +1,97 @@
+<UserControl x:Class="SpriteForge.Game.Arcade"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="{StaticResource White}">
+  <UserControl.Resources>
+    <Style x:Key="Choice" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="VerticalAlignment" Value="Stretch"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Frame" Background="#29243E" BorderBrush="#4C4369" BorderThickness="2,2,2,4">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#AA92EB"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Frame" Property="BorderBrush" Value="#FFC06E"/>
+                <Setter TargetName="Frame" Property="Background" Value="#392F54"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Frame" Property="Background" Value="#211B33"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </UserControl.Resources>
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+    <DockPanel Margin="0,0,0,8">
+      <Button x:Name="ReturnButton" DockPanel.Dock="Right" Style="{StaticResource Flat}" Click="Return"
+              ToolTip="{Binding Text[GameExit]}" Content="{Binding Text[BackToProgress]}"/>
+      <Button x:Name="MenuButton" DockPanel.Dock="Right" Click="Back" Style="{StaticResource Flat}" Margin="0,0,12,0">
+        <StackPanel Orientation="Horizontal">
+          <Image Source="/SpriteForge;component/Assets/Icons/back.png" Margin="0,0,7,0"/>
+          <TextBlock Text="{Binding Text[ArcadeGames]}"/>
+        </StackPanel>
+      </Button>
+      <TextBlock x:Name="Title" Style="{StaticResource Heading}" FontSize="29"/>
+    </DockPanel>
+    <Viewbox x:Name="Choices" Grid.Row="1" Stretch="Uniform" MaxWidth="1210">
+      <UniformGrid Width="656" Height="212" Columns="3" Rows="1">
+        <Button x:Name="PickEmber" Style="{StaticResource Choice}" Click="Choose" Margin="0,0,8,0">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Border ClipToBounds="True">
+              <Image x:Name="EmberCover" Stretch="UniformToFill" Width="Auto" Height="Auto"/>
+            </Border>
+            <TextBlock Grid.Row="1" Text="{Binding Text[GameName]}" Style="{StaticResource Heading}" FontSize="29" TextAlignment="Center"
+                       Foreground="{StaticResource Accent}" Margin="0,6,0,0"/>
+            <TextBlock Grid.Row="2" Text="{Binding Text[ArcadeEmber]}" TextAlignment="Center" Style="{StaticResource Caption}"/>
+            <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,9,0,11">
+              <Path Fill="{StaticResource Accent}" Data="M0 0 H3 V2 H6 V4 H9 V6 H6 V8 H3 V10 H0 Z" Margin="0,0,7,0" VerticalAlignment="Center"/>
+              <TextBlock x:Name="EmberAction" Foreground="{StaticResource White}"/>
+            </StackPanel>
+          </Grid>
+        </Button>
+        <Button x:Name="PickSnake" Style="{StaticResource Choice}" Click="Choose" Margin="4,0">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Border ClipToBounds="True">
+              <Image x:Name="SnakeCover" Stretch="UniformToFill" Width="Auto" Height="Auto"/>
+            </Border>
+            <TextBlock Grid.Row="1" Text="{Binding Text[SnakeName]}" Style="{StaticResource Heading}" FontSize="29" TextAlignment="Center"
+                       Foreground="{StaticResource Mint}" Margin="0,6,0,0"/>
+            <TextBlock Grid.Row="2" Text="{Binding Text[ArcadeSnake]}" TextAlignment="Center" Style="{StaticResource Caption}"/>
+            <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,9,0,11">
+              <Path Fill="{StaticResource Mint}" Data="M0 0 H3 V2 H6 V4 H9 V6 H6 V8 H3 V10 H0 Z" Margin="0,0,7,0" VerticalAlignment="Center"/>
+              <TextBlock x:Name="SnakeAction" Foreground="{StaticResource White}"/>
+            </StackPanel>
+          </Grid>
+        </Button>
+        <Button x:Name="PickMines" Style="{StaticResource Choice}" Click="Choose" Margin="8,0,0,0">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Border ClipToBounds="True">
+              <Image x:Name="MinesCover" Stretch="UniformToFill" Width="Auto" Height="Auto"/>
+            </Border>
+            <TextBlock Grid.Row="1" Text="{Binding Text[MinesName]}" Style="{StaticResource Heading}" FontSize="29" TextAlignment="Center"
+                       Foreground="{StaticResource Purple}" Margin="0,6,0,0"/>
+            <TextBlock Grid.Row="2" Text="{Binding Text[ArcadeMines]}" TextAlignment="Center" Style="{StaticResource Caption}"/>
+            <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,9,0,11">
+              <Path Fill="{StaticResource Purple}" Data="M0 0 H3 V2 H6 V4 H9 V6 H6 V8 H3 V10 H0 Z" Margin="0,0,7,0" VerticalAlignment="Center"/>
+              <TextBlock x:Name="MinesAction" Foreground="{StaticResource White}"/>
+            </StackPanel>
+          </Grid>
+        </Button>
+      </UniformGrid>
+    </Viewbox>
+    <ContentControl x:Name="Panel" Grid.Row="1" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+  </Grid>
+</UserControl>

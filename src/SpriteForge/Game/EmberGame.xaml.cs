@@ -15,7 +15,6 @@ public partial class EmberGame : UserControl
     readonly Stopwatch clock = new();
     internal EmberRun Run { get; } = new();
     internal bool Ticking => timer.IsEnabled;
-    internal Action? ExitRequested;
     int shownScore = -1;
 
     public EmberGame()
@@ -108,6 +107,4 @@ public partial class EmberGame : UserControl
         else if (Run.State == RunState.Paused) Act();
         Surface.Focus();
     }
-
-    void Leave(object sender, RoutedEventArgs e) => ExitRequested?.Invoke();
 }

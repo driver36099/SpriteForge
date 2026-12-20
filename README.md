@@ -27,16 +27,21 @@ La première compilation prend plusieurs minutes et nécessite Internet. Prévoy
 
 ## <img src="src/SpriteForge/Assets/Icons/notes.png" width="16" alt=""> Pendant la compilation
 
-**Une petite partie ?** Dans la version 1.3.0, cliquez sur **Jouer** pour lancer **Braise express**. Sautez par-dessus les cristaux avec **Espace**, **↑** ou un clic. Chaque cristal franchi vaut 10 points et chaque étoile 5 points supplémentaires.
+**Une petite partie ?** À partir de la version 1.4.0, cliquez sur **Jouer** sous la forge pour choisir un jeu. L’installation continue et la progression reste visible.
 
 <p align="center">
-  <a href="docs/captures/1.3.0/invite-fr.png"><img src="docs/captures/1.3.0/invite-fr.png" width="48%" alt="Bouton Jouer sous la forge pendant la configuration de CMake"></a>
-  <a href="docs/captures/1.3.0/game-fr.png"><img src="docs/captures/1.3.0/game-fr.png" width="48%" alt="Braise saute au-dessus d’un cristal sous la progression de la compilation"></a>
+  <a href="docs/captures/1.4.0/menu-fr.png"><img src="docs/captures/1.4.0/menu-fr.png" width="570" alt="Choix entre Braise express, Snake et Démineur pendant la configuration de CMake"></a>
 </p>
 
-La compilation continue pendant la partie. **P** met le jeu en pause et **Échap** revient au suivi. Le lanceur quitte le jeu dès que la vérification finale commence. L’option **Nouveautés** permet de lire les [notes d’Aseprite](docs/captures/1.1.0/releases-progress.png) dans leur langue d’origine.
+| Mini-jeu | Commandes |
+| --- | --- |
+| **Braise express** | Sautez avec **Espace**, **↑** ou un clic. Chaque cristal franchi vaut 10 points, chaque étoile 5. |
+| **[Snake](docs/captures/1.4.0/snake-fr.png)** | Dirigez le serpent avec les flèches, **ZQSD**, **WASD** ou les boutons à l’écran. Chaque pomme le fait grandir et accélérer. |
+| **[Démineur](docs/captures/1.4.0/mines-fr.png)** | Révélez une case avec le clic gauche et placez un drapeau avec le clic droit. Le premier clic est sûr. Au clavier, utilisez les flèches, **Espace** et **F**. |
 
-La version 1.2.0 nécessite un premier remplacement manuel du lanceur. Si la [dernière version publiée](https://github.com/driver36099/SpriteForge/releases/latest) est encore la 1.2.0, vous pouvez [compiler la 1.3.0](docs/TESTS-1.3.0.md) depuis les sources.
+Le bouton **Jeux** permet de changer de partie sans perdre sa progression pendant la compilation. **P** met en pause Snake et Braise express. **Échap** revient au suivi. La vérification finale ferme les jeux. **Nouveautés** permet de lire les [notes d’Aseprite](docs/captures/1.1.0/releases-progress.png) dans leur langue d’origine.
+
+**Déjà sur la 1.3.0 ?** Dès que la nouvelle version est publiée, ouvrez **Paramètres → Aide → À propos de SpriteForge → Vérifier les mises à jour de SpriteForge**. Choisissez **Installer et redémarrer**. Depuis la 1.2.0 ou une version antérieure, téléchargez le [dernier exécutable](https://github.com/driver36099/SpriteForge/releases/latest/download/SpriteForge.exe) et remplacez manuellement l’ancien lanceur une fois fermé.
 
 ## <img src="src/SpriteForge/Assets/Icons/settings.png" width="16" alt=""> Paramètres et raccourcis
 
@@ -162,7 +167,7 @@ Le script compile [la solution](SpriteForge.sln) et exécute les tests hors lign
 
 La première publication récupère les composants Microsoft via NuGet. Les ressources graphiques sont déjà incluses. Pour les régénérer, exécutez `dotnet run --project scripts\Art -c Release`.
 
-[Interface WPF](src/SpriteForge) · [Moteur de compilation](src/SpriteForge.Core) · [Tests](tests) · [Validation de la version 1.3.0](docs/TESTS-1.3.0.md) · [Guide de publication](docs/PUBLICATION.md)
+[Interface WPF](src/SpriteForge) · [Moteur de compilation](src/SpriteForge.Core) · [Tests](tests) · [Validation de la version 1.4.0](docs/TESTS-1.4.0.md) · [Guide de publication](docs/PUBLICATION.md)
 
 </details>
 

@@ -1,0 +1,54 @@
+<UserControl x:Class="SpriteForge.Game.SnakeGame"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="{StaticResource White}" PreviewKeyDown="KeyPressed">
+  <UserControl.Resources>
+    <Style x:Key="Arrow" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Width" Value="43"/><Setter Property="MinHeight" Value="33"/>
+      <Setter Property="Padding" Value="0,0,0,3"/><Setter Property="Margin" Value="2"/>
+      <Setter Property="FontSize" Value="17"/>
+      <EventSetter Event="Click" Handler="Turn"/>
+    </Style>
+  </UserControl.Resources>
+  <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="1*"/><ColumnDefinition Width="1.85*"/></Grid.ColumnDefinitions>
+    <StackPanel Margin="0,0,14,0" VerticalAlignment="Center">
+      <UniformGrid Columns="2" Margin="0,0,0,5">
+        <StackPanel HorizontalAlignment="Center">
+          <TextBlock Text="{Binding Text[GameScore]}" Style="{StaticResource Caption}"/>
+          <TextBlock x:Name="Points" Style="{StaticResource Heading}" FontSize="30" Foreground="{StaticResource Mint}"/>
+        </StackPanel>
+        <StackPanel HorizontalAlignment="Center">
+          <TextBlock Text="{Binding Text[GameBest]}" Style="{StaticResource Caption}"/>
+          <TextBlock x:Name="Record" Style="{StaticResource Heading}" FontSize="30" Foreground="{StaticResource Accent}"/>
+        </StackPanel>
+      </UniformGrid>
+      <TextBlock Text="{Binding Text[SnakeControls]}" TextAlignment="Center" Style="{StaticResource Caption}"/>
+      <Button x:Name="UpButton" Style="{StaticResource Arrow}" Content="↑" Tag="Up" AutomationProperties.Name="{Binding Text[SnakeUp]}" HorizontalAlignment="Center"/>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+        <Button x:Name="LeftButton" Style="{StaticResource Arrow}" Content="←" Tag="Left" AutomationProperties.Name="{Binding Text[SnakeLeft]}"/>
+        <Button x:Name="DownButton" Style="{StaticResource Arrow}" Content="↓" Tag="Down" AutomationProperties.Name="{Binding Text[SnakeDown]}"/>
+        <Button x:Name="RightButton" Style="{StaticResource Arrow}" Content="→" Tag="Right" AutomationProperties.Name="{Binding Text[SnakeRight]}"/>
+      </StackPanel>
+      <Button x:Name="ActionButton" Width="137" HorizontalAlignment="Center" Click="Toggle" Margin="0,7,0,0" ToolTip="P"/>
+    </StackPanel>
+    <Viewbox Grid.Column="1" Stretch="Uniform">
+      <Border Width="400" Height="220" BorderBrush="#347969" BorderThickness="2" x:Name="Surface"
+              Focusable="True" MouseLeftButtonDown="Tap" Cursor="Hand" AutomationProperties.Name="{Binding Text[SnakeBoard]}">
+        <Grid>
+          <Image x:Name="World" Width="Auto" Height="Auto"/>
+          <Border x:Name="Prompt" Background="#AD101021" Visibility="Collapsed">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock x:Name="PromptTitle" Style="{StaticResource Heading}" TextAlignment="Center"/>
+              <TextBlock x:Name="PromptHint" FontSize="13" TextAlignment="Center" Margin="0,5,0,0" Foreground="{StaticResource Mint}"/>
+            </StackPanel>
+          </Border>
+          <StackPanel x:Name="StartGuide" VerticalAlignment="Top" Margin="0,23,0,0">
+            <TextBlock Text="{Binding Text[SnakeStart]}" TextAlignment="Center" FontSize="26" Style="{StaticResource Heading}" Foreground="#BDFFCA"/>
+            <TextBlock Text="{Binding Text[SnakeGuide]}" TextAlignment="Center" FontSize="13"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Viewbox>
+  </Grid>
+</UserControl>

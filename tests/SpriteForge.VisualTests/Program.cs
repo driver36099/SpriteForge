@@ -168,8 +168,56 @@ internal static class Program
                 await Snap(w, "invite-" + language);
                 Check(w.Game == null && w.Percent.Text == "25%", "Game loads only on request");
                 Click(w, "GameInvite");
-                await Until(() => w.Game?.Run.Seconds > .65, 20);
-                var game = w.Game!;
+                var arcade = w.Game!;
+                Check(arcade.InMenu && arcade.Ember == null && arcade.Snake == null && arcade.Mines == null,
+                    "Three choices, no active games");
+                await Snap(w, "menu-" + language);
+                if (language == "en")
+                {
+                    w.Width = 1080; w.Height = 720;
+                    await Snap(w, "menu-wide");
+                    w.Width = 790; w.Height = 552;
+                }
+                Click(arcade, "PickMines");
+                var mines = arcade.Mines!;
+                Check(mines.Field.State == MineState.Ready && arcade.Snake == null && arcade.Ember == null,
+                    "Minesweeper loads on demand");
+                mines.Play(60, false);
+                var bomb = Enumerable.Range(0, MineField.Size).First(mines.Field.IsMine);
+                mines.Play(bomb, true);
+                Check(mines.Field.IsMarked(bomb) && mines.Field.IsOpen(60), "Safe opening and placed flag");
+                await Snap(w, "mines-" + language);
+                Click(arcade, "MenuButton");
+                Click(arcade, "PickSnake");
+                var snake = arcade.Snake!;
+                Check(!snake.Ticking && snake.Run.State == SnakeState.Ready, "Snake waits for input");
+                await Snap(w, "snake-start-" + language);
+                Click(snake, "RightButton");
+                await Until(() => snake.Run.Score == 10, 40);
+                Click(snake, "UpButton");
+                await Until(() => snake.Run.Heading == Direction.Up, 15);
+                Click(snake, "LeftButton");
+                await Until(() => snake.Run.Heading == Direction.Left, 15);
+                await Snap(w, "snake-" + language);
+                Click(snake, "ActionButton");
+                Check(!snake.Ticking && snake.Run.State == SnakeState.Paused, "Snake pauses");
+                Click(snake, "ActionButton");
+                Click(arcade, "MenuButton");
+                Check(!snake.Ticking && arcade.InMenu, "Menu suspends Snake");
+                await Snap(w, "resume-" + language);
+                Click(arcade, "PickMines");
+                Check(mines.Field.IsMarked(bomb) && mines.Field.IsOpen(60), "Changing games preserves the minefield");
+                mines.Play(bomb, true);
+                mines.Play(bomb, false);
+                Check(mines.Field.State == MineState.Lost && !ct.IsCancellationRequested, "Mine ends the game only");
+                await Snap(w, "mine-lost-" + language);
+                Click(mines, "ResetButton");
+                Check(mines.Field.State == MineState.Ready && mines.Field.FlagsLeft == MineField.Mines, "New minefield");
+                Click(arcade, "MenuButton");
+                Click(arcade, "PickEmber");
+                await Until(() => arcade.Ember?.Run.Seconds > .65, 20);
+                var game = arcade.Ember!;
+                Check(!snake.Ticking, "No hidden Snake timer during Ember Dash");
                 Check(game.Ticking && w.CancelButton.IsEnabled && w.BuildNotes.IsVisible, "Build controls remain available");
                 w.Report(new(5, .5));
                 await Until(() => w.Percent.Text == "61%", 20);
@@ -191,19 +239,27 @@ internal static class Program
                 Check(!game.Ticking && !ct.IsCancellationRequested, "Losing does not cancel the build");
                 await Snap(w, "retry-" + language);
                 game.Act();
-                Click(game, "LeaveButton");
+                Click(arcade, "ReturnButton");
                 Check(w.ProgressDetails.IsVisible && !game.Ticking && !ct.IsCancellationRequested, "Back keeps compilation running");
                 Click(w, "GameInvite");
+                Click(arcade, "MenuButton");
+                Click(arcade, "PickSnake");
+                Check(snake.Ticking && snake.Run.Score >= 10 && !game.Ticking, "Resume Snake with score and only one timer");
+                Click(w, "BuildNotes");
+                Check(!snake.Ticking && w.NotesView.IsVisible, "Reading release notes pauses Snake");
+                Click(w, "NotesBack");
+                Click(w, "GameInvite");
+                Check(snake.Ticking, "Resume from build with one click");
                 if (language == "en")
                 {
                     Click(w, "CancelButton");
-                    Check(ct.IsCancellationRequested && !game.Ticking && w.Game == null, "Cancel tears down the game");
+                    Check(ct.IsCancellationRequested && !game.Ticking && !snake.Ticking && w.Game == null, "Cancel tears down the game");
                 }
                 else
                 {
                     w.Report(new(6));
                     await Until(() => w.Percent.Text == "93%" && w.GameInvite.Visibility == Visibility.Collapsed, 20);
-                    Check(!game.Ticking && w.ProgressDetails.IsVisible, "Verification returns to progress");
+                    Check(!game.Ticking && !snake.Ticking && w.ProgressDetails.IsVisible, "Verification returns to progress");
                 }
             });
             Check(w.Game == null && w.Home.IsVisible && !vm.Busy, "No game left after operation");
