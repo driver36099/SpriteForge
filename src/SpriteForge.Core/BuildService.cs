@@ -10,10 +10,11 @@ public sealed class BuildService(ForgeLog log, Action<ProgressInfo> show, bool o
     static async Task<Dictionary<string, string>> Environment64(ToolSet tools, string cwd, CancellationToken ct)
     {
         var vars = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        if (tools.Script.IndexOfAny(['"', '%', '\r', '\n']) >= 0) throw new InvalidDataException("Invalid Visual Studio path.");
+        var script = tools.Script ?? throw new ForgeException(Tr("ToolsIncomplete"), Tr("ToolsIncompleteHelp"));
+        if (script.IndexOfAny(['"', '%', '\r', '\n']) >= 0) throw new InvalidDataException("Invalid Visual Studio path.");
         // One fixed command, using only the local vswhere path. Never append user input or release notes.
         int code = await Processes.Run(Path.Combine(Environment.SystemDirectory, "cmd.exe"),
-            ["/d", "/u", "/v:off", "/c", "call", tools.Script, "-no_logo", "-arch=x64", "-host_arch=x64", "-winsdk=10.0.26100.0", "&&", "set"], cwd, ct,
+            ["/d", "/u", "/v:off", "/c", "call", script, "-no_logo", "-arch=x64", "-host_arch=x64", "-winsdk=10.0.26100.0", "&&", "set"], cwd, ct,
             line => { int i = line.IndexOf('='); if (i > 0) vars[line[..i]] = line[(i + 1)..]; }, unicode: true);
         if (code != 0 || !vars.ContainsKey("VCToolsInstallDir") || !vars.ContainsKey("WindowsSdkDir") || vars.GetValueOrDefault("VSCMD_ARG_TGT_ARCH") != "x64")
             throw new ForgeException(Tr("MsvcError"), Tr("MsvcErrorHelp"));

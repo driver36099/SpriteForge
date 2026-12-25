@@ -81,7 +81,7 @@ public static class Processes
 public record ToolSet(string? VisualStudio, string? CMake, string? Ninja, bool Sdk)
 {
     public bool NeedsVisualStudio => VisualStudio == null || !Sdk;
-    public string Script => Path.Combine(VisualStudio!, @"Common7\Tools\VsDevCmd.bat");
+    public string? Script => VisualStudio == null ? null : Path.Combine(VisualStudio, @"Common7\Tools\VsDevCmd.bat");
 }
 public static class ToolDetection
 {

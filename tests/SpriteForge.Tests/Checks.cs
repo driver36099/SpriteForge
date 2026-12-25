@@ -62,6 +62,14 @@ internal static class Checks
         foreach (var url in new[] { "http://github.com/x", "https://github.com.example.com", "https://github.com:9090", "https://github.com@other.org" })
             Expect(!GitHubReleaseService.Trusted(new Uri(url)), "Origin validation " + url);
         Expect(GitHubReleaseService.Trusted(new Uri("https://release-assets.githubusercontent.com/file")), "Release asset host");
+        var noVs = new ToolSet(null, null, null, false);
+        log.Info(noVs.ToString());
+        Expect(noVs.NeedsVisualStudio && noVs.Script == null, "Tool detection can log a PC without Visual Studio");
+        var sdkOnly = noVs with { Sdk = true };
+        Expect(sdkOnly.NeedsVisualStudio && sdkOnly.Script == null, "Windows SDK alone still requires Visual Studio");
+        var vs = noVs with { VisualStudio = @"C:\Program Files\Microsoft Visual Studio\2022\Community" };
+        Expect(vs.NeedsVisualStudio && vs.Script == @"C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\Tools\VsDevCmd.bat"
+            && !(vs with { Sdk = true }).NeedsVisualStudio, "Detected Visual Studio keeps its script path and requires the SDK");
         Expect(BuildService.Tasks("[25/100] Building foo") == (25, 100) && BuildService.Tasks("[50/1] bogus") == null, "Ninja status parser");
         Expect(new ProgressInfo(5, .5).Percent == 61 && new ProgressInfo(9).Percent == 100, "Weighted progress");
         Expect(Parallelism.Jobs(new() { Jobs = int.MaxValue }) <= Environment.ProcessorCount && Parallelism.Jobs(new() { Profile = "Eco" }) >= 1, "Job limits");
